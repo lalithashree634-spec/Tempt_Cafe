@@ -1,0 +1,9 @@
+{
+  "appId": "com.temptcafe.pos",
+  "appName": "TemptCafe",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

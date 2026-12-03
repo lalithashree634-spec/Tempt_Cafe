@@ -1,0 +1,597 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, } from 'react';
+import { posApi } from '../js/services/api.js';
+import { posStorage } from '../js/services/storage.js';
+import { KotRealtimeClient, playKotChime, } from '../js/services/kotRealtime.js';
+import { calculateBillTotals, createId, generateBillNo, generateKotNo, roundMoney, } from '../js/utils/billing.js';
+import { useAuth } from './AuthContext.jsx';
+const PosContext = createContext(null);
+function syncDb(collection, data) {
+    void posApi.saveCollection(collection, data).catch(() => {
+        // Offline/localStorage fallback remains active
+    });
+}
+export const PosProvider = ({ children }) => {
+    const { user } = useAuth();
+    const [settings, setSettings] = useState(() => posStorage.loadSettings());
+    const [categories, setCategories] = useState(() => posStorage.loadCategories());
+    const [menu, setMenu] = useState(() => posStorage.loadMenu());
+    const [orders, setOrders] = useState(() => posStorage.loadOrders());
+    const [heldOrders, setHeldOrders] = useState(() => posStorage.loadHeldOrders());
+    const [kotTickets, setKotTickets] = useState(() => posStorage.loadKots());
+    const [lastKotNotice, setLastKotNotice] = useState(null);
+    const [role, setRole] = useState(() => user?.role || 'cashier');
+    const [kotConnectionState, setKotConnectionState] = useState('local-paired');
+    const [kotConnectionDetail, setKotConnectionDetail] = useState('');
+    useEffect(() => {
+        if (!user)
+            return;
+        setRole(user.role);
+        let cancelled = false;
+        posApi.bootstrap()
+            .then((data) => {
+            if (cancelled || !data)
+                return;
+            if (data.settings) {
+                posStorage.saveSettings(data.settings);
+                setSettings(posStorage.loadSettings());
+            }
+            if (Array.isArray(data.categories)) {
+                posStorage.saveCategories(data.categories);
+                setCategories(posStorage.loadCategories());
+            }
+            if (Array.isArray(data.menu)) {
+                posStorage.saveMenu(data.menu);
+                setMenu(posStorage.loadMenu());
+            }
+            if (Array.isArray(data.orders)) {
+                posStorage.saveOrders(data.orders);
+                setOrders(posStorage.loadOrders());
+            }
+            if (Array.isArray(data.heldOrders)) {
+                posStorage.saveHeldOrders(data.heldOrders);
+                setHeldOrders(posStorage.loadHeldOrders());
+            }
+            if (Array.isArray(data.kotTickets)) {
+                posStorage.saveKots(data.kotTickets);
+                setKotTickets(posStorage.loadKots());
+            }
+        })
+            .catch(() => {
+            // Keep cached data if offline
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [user]);
+    const kotTicketsRef = useRef(kotTickets);
+    kotTicketsRef.current = kotTickets;
+    const soundEnabledRef = useRef(settings.kotSoundEnabled ?? true);
+    soundEnabledRef.current = settings.kotSoundEnabled ?? true;
+    const realtimeRef = useRef(null);
+    // Sync cross-tab localStorage writes automatically when paired on same terminal
+    useEffect(() => {
+        const onStorage = (e) => {
+            if (e.key === 'temptcafe_pos_kot_v1' && e.newValue) {
+                try {
+                    const parsed = JSON.parse(e.newValue);
+                    if (Array.isArray(parsed)) {
+                        const clean = parsed.filter((k) => Boolean(k && typeof k === 'object' && typeof k.id === 'string'));
+                        kotTicketsRef.current = clean;
+                        setKotTickets(clean);
+                    }
+                }
+                catch {
+                    // Ignore malformed external write
+                }
+            }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, []);
+    // Initialize SignalR / BroadcastChannel KOT pairing client
+    useEffect(() => {
+        const client = new KotRealtimeClient({
+            onStateChange: (state, detail) => {
+                setKotConnectionState(state);
+                setKotConnectionDetail(detail ?? '');
+            },
+            onKotReceived: (incoming) => {
+                if (!incoming || typeof incoming !== 'object' || !incoming.id)
+                    return;
+                setKotTickets((prev) => {
+                    if (prev.some((k) => k && k.id === incoming.id))
+                        return prev;
+                    const next = [incoming, ...prev];
+                    kotTicketsRef.current = next;
+                    posStorage.saveKots(next);
+                    return next;
+                });
+                if (soundEnabledRef.current) {
+                    playKotChime();
+                }
+                setLastKotNotice({
+                    id: createId('notice'),
+                    type: 'info',
+                    text: `New ${incoming.kotNo} received (${incoming.orderType.toUpperCase()})`,
+                });
+            },
+            onKotStatusReceived: (payload) => {
+                if (!payload || !payload.id)
+                    return;
+                const matched = kotTicketsRef.current.find((k) => k && k.id === payload.id);
+                setKotTickets((prev) => {
+                    const next = prev.map((k) => k && k.id === payload.id
+                        ? {
+                            ...k,
+                            status: payload.status,
+                            cancelReason: payload.cancelReason ?? k.cancelReason,
+                            updatedAt: payload.updatedAt,
+                        }
+                        : k);
+                    kotTicketsRef.current = next;
+                    posStorage.saveKots(next);
+                    return next;
+                });
+                if (payload.status === 'ready' && matched) {
+                    if (soundEnabledRef.current)
+                        playKotChime();
+                    setLastKotNotice({
+                        id: createId('notice'),
+                        type: 'success',
+                        text: `${matched.kotNo} is READY in Kitchen!`,
+                    });
+                }
+            },
+            onKotSyncReceived: (tickets) => {
+                if (!Array.isArray(tickets))
+                    return;
+                const clean = tickets.filter((k) => Boolean(k && typeof k === 'object' && typeof k.id === 'string'));
+                kotTicketsRef.current = clean;
+                setKotTickets(clean);
+                posStorage.saveKots(clean);
+            },
+        });
+        realtimeRef.current = client;
+        void client.connect(settings.signalRHubUrl ?? '', settings.kotPairingCode ?? 'TC-KITCHEN-01');
+        return () => {
+            void client.disconnect();
+            realtimeRef.current = null;
+        };
+    }, [settings.signalRHubUrl, settings.kotPairingCode]);
+    const reconnectKotSignalR = useCallback((hubUrl, pairingCode) => {
+        const nextSettings = {
+            ...settings,
+            signalRHubUrl: hubUrl !== undefined ? hubUrl.trim() : settings.signalRHubUrl,
+            kotPairingCode: pairingCode !== undefined ? pairingCode.trim().toUpperCase() : settings.kotPairingCode,
+        };
+        setSettings(nextSettings);
+        posStorage.saveSettings(nextSettings);
+        syncDb('settings', nextSettings);
+    }, [settings]);
+    const switchToOwner = useCallback((pin) => {
+        if (pin.trim() === settings.ownerPin) {
+            setRole('owner');
+            return true;
+        }
+        return false;
+    }, [settings.ownerPin]);
+    const switchToCashier = useCallback(() => {
+        setRole('cashier');
+    }, []);
+    const updateSettings = useCallback((next) => {
+        setSettings(next);
+        posStorage.saveSettings(next);
+        syncDb('settings', next);
+    }, []);
+    // Category Master CRUD
+    const addCategory = useCallback((cat) => {
+        setCategories((prev) => {
+            const maxOrder = prev.reduce((max, c) => Math.max(max, c.sortOrder), 0);
+            const next = [...prev, { ...cat, id: createId('cat'), sortOrder: maxOrder + 1 }];
+            posStorage.saveCategories(next);
+            syncDb('categories', next);
+            return next;
+        });
+    }, []);
+    const updateCategory = useCallback((updated, previousName) => {
+        setCategories((prev) => {
+            const next = prev
+                .map((c) => (c.id === updated.id ? updated : c))
+                .sort((a, b) => a.sortOrder - b.sortOrder);
+            posStorage.saveCategories(next);
+            syncDb('categories', next);
+            return next;
+        });
+        if (previousName && previousName !== updated.name) {
+            setMenu((prevMenu) => {
+                const nextMenu = prevMenu.map((m) => m.category === previousName ? { ...m, category: updated.name } : m);
+                posStorage.saveMenu(nextMenu);
+                syncDb('menu', nextMenu);
+                return nextMenu;
+            });
+        }
+    }, []);
+    const deleteCategory = useCallback((id) => {
+        setCategories((prev) => {
+            const next = prev.filter((c) => c.id !== id);
+            posStorage.saveCategories(next);
+            syncDb('categories', next);
+            return next;
+        });
+    }, []);
+    const toggleCategoryActive = useCallback((id) => {
+        setCategories((prev) => {
+            const next = prev.map((c) => (c.id === id ? { ...c, active: !c.active } : c));
+            posStorage.saveCategories(next);
+            syncDb('categories', next);
+            return next;
+        });
+    }, []);
+    const moveCategoryOrder = useCallback((id, direction) => {
+        setCategories((prev) => {
+            const sorted = [...prev].sort((a, b) => a.sortOrder - b.sortOrder);
+            const idx = sorted.findIndex((c) => c.id === id);
+            if (idx < 0)
+                return prev;
+            const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+            if (swapIdx < 0 || swapIdx >= sorted.length)
+                return prev;
+            const temp = sorted[idx];
+            sorted[idx] = sorted[swapIdx];
+            sorted[swapIdx] = temp;
+            const reindexed = sorted.map((c, i) => ({ ...c, sortOrder: i + 1 }));
+            posStorage.saveCategories(reindexed);
+            syncDb('categories', reindexed);
+            return reindexed;
+        });
+    }, []);
+    // Product Master CRUD & Stock
+    const addMenuItem = useCallback((item) => {
+        setMenu((prev) => {
+            const next = [...prev, { ...item, id: createId('m') }];
+            posStorage.saveMenu(next);
+            syncDb('menu', next);
+            return next;
+        });
+    }, []);
+    const updateMenuItem = useCallback((updated) => {
+        setMenu((prev) => {
+            const next = prev.map((m) => (m.id === updated.id ? updated : m));
+            posStorage.saveMenu(next);
+            syncDb('menu', next);
+            return next;
+        });
+    }, []);
+    const deleteMenuItem = useCallback((id) => {
+        setMenu((prev) => {
+            const next = prev.filter((m) => m.id !== id);
+            posStorage.saveMenu(next);
+            syncDb('menu', next);
+            return next;
+        });
+    }, []);
+    const toggleMenuAvailability = useCallback((id) => {
+        setMenu((prev) => {
+            const next = prev.map((m) => (m.id === id ? { ...m, available: !m.available } : m));
+            posStorage.saveMenu(next);
+            syncDb('menu', next);
+            return next;
+        });
+    }, []);
+    const bulkUpdateMenu = useCallback((ids, patch) => {
+        const idSet = new Set(ids);
+        setMenu((prev) => {
+            const next = prev.map((m) => (idSet.has(m.id) ? { ...m, ...patch } : m));
+            posStorage.saveMenu(next);
+            syncDb('menu', next);
+            return next;
+        });
+    }, []);
+    const bulkDeleteMenu = useCallback((ids) => {
+        const idSet = new Set(ids);
+        setMenu((prev) => {
+            const next = prev.filter((m) => !idSet.has(m.id));
+            posStorage.saveMenu(next);
+            syncDb('menu', next);
+            return next;
+        });
+    }, []);
+    const adjustStock = useCallback((id, delta) => {
+        setMenu((prev) => {
+            const next = prev.map((m) => {
+                if (m.id !== id)
+                    return m;
+                const nextQty = Math.max(0, (m.stockQty ?? 0) + delta);
+                return { ...m, stockQty: nextQty };
+            });
+            posStorage.saveMenu(next);
+            syncDb('menu', next);
+            return next;
+        });
+    }, []);
+    // KOT Dispatch & Status Updates (SignalR + Local Pair)
+    const sendKot = useCallback((input) => {
+        const menuById = new Map(menu.map((m) => [m.id, m]));
+        const kotItems = input.items.map((c) => {
+            const prod = menuById.get(c.menuItemId);
+            return {
+                lineKey: c.lineKey ?? c.menuItemId,
+                menuItemId: c.menuItemId,
+                code: c.code,
+                name: c.name,
+                qty: c.qty,
+                note: c.note,
+                prepStation: prod?.prepStation ?? 'Kitchen',
+            };
+        });
+        const stations = Array.from(new Set(kotItems.map((i) => i.prepStation)));
+        const nowIso = new Date().toISOString();
+        const createdTicket = {
+            id: createId('kot'),
+            kotNo: generateKotNo(kotTicketsRef.current),
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            orderType: input.orderType,
+            tableNo: input.tableNo?.trim() || undefined,
+            customerName: input.customerName?.trim() || undefined,
+            billNo: input.billNo,
+            items: kotItems,
+            stations,
+            status: 'pending',
+            priority: input.priority ?? 'normal',
+        };
+        const next = [createdTicket, ...kotTicketsRef.current];
+        kotTicketsRef.current = next;
+        posStorage.saveKots(next);
+        syncDb('kotTickets', next);
+        setKotTickets(next);
+        void realtimeRef.current?.sendKot(createdTicket);
+        return createdTicket;
+    }, [menu]);
+    const updateKotStatus = useCallback((kotId, status, cancelReason) => {
+        const updatedAt = new Date().toISOString();
+        setKotTickets((prev) => {
+            const next = prev.map((k) => k.id === kotId
+                ? {
+                    ...k,
+                    status,
+                    cancelReason: cancelReason ?? k.cancelReason,
+                    updatedAt,
+                }
+                : k);
+            posStorage.saveKots(next);
+            syncDb('kotTickets', next);
+            return next;
+        });
+        void realtimeRef.current?.sendStatusUpdate({
+            id: kotId,
+            status,
+            cancelReason,
+            updatedAt,
+        });
+    }, []);
+    const completeOrder = useCallback((input) => {
+        const totals = calculateBillTotals(input.items, input.discountType, input.discountValue, settings.enableTax);
+        let paymentSplit = { cash: 0, upi: 0, card: 0 };
+        if (input.paymentMethod === 'cash')
+            paymentSplit = { cash: totals.total, upi: 0, card: 0 };
+        else if (input.paymentMethod === 'upi')
+            paymentSplit = { cash: 0, upi: totals.total, card: 0 };
+        else if (input.paymentMethod === 'card')
+            paymentSplit = { cash: 0, upi: 0, card: totals.total };
+        else
+            paymentSplit = input.paymentSplit;
+        const cashReceived = input.paymentMethod === 'cash' && input.cashReceived !== undefined
+            ? roundMoney(input.cashReceived)
+            : undefined;
+        const changeDue = cashReceived !== undefined ? Math.max(0, roundMoney(cashReceived - totals.total)) : undefined;
+        const newOrder = {
+            id: createId('ord'),
+            billNo: generateBillNo(orders),
+            createdAt: new Date().toISOString(),
+            orderType: input.orderType,
+            tableNo: input.tableNo?.trim() || undefined,
+            customerName: input.customerName?.trim() || undefined,
+            customerPhone: input.customerPhone?.trim() || undefined,
+            items: input.items,
+            subtotal: totals.subtotal,
+            discountType: input.discountType,
+            discountValue: input.discountValue,
+            discountAmount: totals.discountAmount,
+            taxAmount: totals.taxAmount,
+            roundOff: totals.roundOff,
+            total: totals.total,
+            paymentMethod: input.paymentMethod,
+            paymentSplit,
+            cashReceived,
+            changeDue,
+            status: 'completed',
+            createdByRole: role,
+        };
+        const soldQtyByItem = new Map();
+        for (const line of input.items) {
+            soldQtyByItem.set(line.menuItemId, (soldQtyByItem.get(line.menuItemId) ?? 0) + line.qty);
+        }
+        setMenu((prevMenu) => {
+            let changed = false;
+            const nextMenu = prevMenu.map((m) => {
+                const sold = soldQtyByItem.get(m.id);
+                if (!sold || !m.trackStock)
+                    return m;
+                changed = true;
+                const remaining = Math.max(0, (m.stockQty ?? 0) - sold);
+                return { ...m, stockQty: remaining };
+            });
+            if (changed) {
+                posStorage.saveMenu(nextMenu);
+                syncDb('menu', nextMenu);
+            }
+            return changed ? nextMenu : prevMenu;
+        });
+        const nextOrders = [newOrder, ...orders];
+        setOrders(nextOrders);
+        posStorage.saveOrders(nextOrders);
+        syncDb('orders', nextOrders);
+        return newOrder;
+    }, [orders, role, settings.enableTax]);
+    const voidOrder = useCallback((orderId, reason) => {
+        setOrders((prev) => {
+            const target = prev.find((o) => o.id === orderId);
+            if (target && target.status === 'completed') {
+                const restoreQty = new Map();
+                for (const line of target.items) {
+                    restoreQty.set(line.menuItemId, (restoreQty.get(line.menuItemId) ?? 0) + line.qty);
+                }
+                setMenu((prevMenu) => {
+                    let changed = false;
+                    const nextMenu = prevMenu.map((m) => {
+                        const addBack = restoreQty.get(m.id);
+                        if (!addBack || !m.trackStock)
+                            return m;
+                        changed = true;
+                        return { ...m, stockQty: (m.stockQty ?? 0) + addBack };
+                    });
+                    if (changed) {
+                        posStorage.saveMenu(nextMenu);
+                        syncDb('menu', nextMenu);
+                    }
+                    return changed ? nextMenu : prevMenu;
+                });
+            }
+            const next = prev.map((ord) => ord.id === orderId
+                ? {
+                    ...ord,
+                    status: 'voided',
+                    voidReason: reason.trim() || 'Cancelled by owner',
+                    voidedAt: new Date().toISOString(),
+                }
+                : ord);
+            posStorage.saveOrders(next);
+            syncDb('orders', next);
+            return next;
+        });
+    }, []);
+    const holdOrder = useCallback((data) => {
+        const entry = {
+            ...data,
+            id: createId('hold'),
+            createdAt: new Date().toISOString(),
+        };
+        setHeldOrders((prev) => {
+            const next = [entry, ...prev];
+            posStorage.saveHeldOrders(next);
+            syncDb('heldOrders', next);
+            return next;
+        });
+        return entry;
+    }, []);
+    const removeHeldOrder = useCallback((id) => {
+        setHeldOrders((prev) => {
+            const next = prev.filter((h) => h.id !== id);
+            posStorage.saveHeldOrders(next);
+            syncDb('heldOrders', next);
+            return next;
+        });
+    }, []);
+    const restoreBackup = useCallback((raw) => {
+        const res = posStorage.restoreBackup(raw);
+        if (res.ok) {
+            setSettings(posStorage.loadSettings());
+            setCategories(posStorage.loadCategories());
+            setMenu(posStorage.loadMenu());
+            setOrders(posStorage.loadOrders());
+            setHeldOrders(posStorage.loadHeldOrders());
+            setKotTickets(posStorage.loadKots());
+            void posApi.restoreBackup(raw).catch(() => {});
+        }
+        return res;
+    }, []);
+    const resetDemo = useCallback(() => {
+        posStorage.resetToDemo();
+        setSettings(posStorage.loadSettings());
+        setCategories(posStorage.loadCategories());
+        setMenu(posStorage.loadMenu());
+        setOrders(posStorage.loadOrders());
+        setHeldOrders(posStorage.loadHeldOrders());
+        setKotTickets(posStorage.loadKots());
+        void posApi.resetDemo().catch(() => {});
+    }, []);
+    const value = useMemo(() => ({
+        settings,
+        categories,
+        menu,
+        orders,
+        heldOrders,
+        kotTickets,
+        kotConnectionState,
+        kotConnectionDetail,
+        lastKotNotice,
+        role,
+        switchToOwner,
+        switchToCashier,
+        updateSettings,
+        reconnectKotSignalR,
+        addCategory,
+        updateCategory,
+        deleteCategory,
+        toggleCategoryActive,
+        moveCategoryOrder,
+        addMenuItem,
+        updateMenuItem,
+        deleteMenuItem,
+        toggleMenuAvailability,
+        bulkUpdateMenu,
+        bulkDeleteMenu,
+        adjustStock,
+        sendKot,
+        updateKotStatus,
+        completeOrder,
+        voidOrder,
+        holdOrder,
+        removeHeldOrder,
+        restoreBackup,
+        resetDemo,
+    }), [
+        settings,
+        categories,
+        menu,
+        orders,
+        heldOrders,
+        kotTickets,
+        kotConnectionState,
+        kotConnectionDetail,
+        lastKotNotice,
+        role,
+        switchToOwner,
+        switchToCashier,
+        updateSettings,
+        reconnectKotSignalR,
+        addCategory,
+        updateCategory,
+        deleteCategory,
+        toggleCategoryActive,
+        moveCategoryOrder,
+        addMenuItem,
+        updateMenuItem,
+        deleteMenuItem,
+        toggleMenuAvailability,
+        bulkUpdateMenu,
+        bulkDeleteMenu,
+        adjustStock,
+        sendKot,
+        updateKotStatus,
+        completeOrder,
+        voidOrder,
+        holdOrder,
+        removeHeldOrder,
+        restoreBackup,
+        resetDemo,
+    ]);
+    return <PosContext.Provider value={value}>{children}</PosContext.Provider>;
+};
+export function usePos() {
+    const ctx = useContext(PosContext);
+    if (!ctx)
+        throw new Error('usePos must be used within PosProvider');
+    return ctx;
+}

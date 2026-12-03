@@ -1,0 +1,22 @@
+// Dynamic Theme Tokens backed by CSS Custom Properties (zero gradients, low radius)
+$bg-base: var(--bg-base, #e8ebef);
+$bg-surface: var(--bg-surface, #ffffff);
+$bg-elevated: var(--bg-elevated, #eef1f5);
+$bg-hover: var(--bg-hover, #dfe3ea);
+
+$border-color: var(--border-color, #e4e4e7);
+$border-strong: var(--border-strong, #d4d4d8);
+
+$text-primary: var(--text-primary, #111113);
+$text-secondary: var(--text-secondary, #3f3f46);
+$text-muted: var(--text-muted, #71717a);
+
+$accent: var(--accent, #18181b);
+$accent-hover: var(--accent-hover, #27272a);
+$accent-text: var(--accent-text, #ffffff);
+
+$radius-xs: 2px;
+$radius-sm: 4px;
+$radius-md: 6px;
+
+$font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

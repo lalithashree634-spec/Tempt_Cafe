@@ -1,0 +1,16 @@
+[
+  {
+    "id": "hold_mock_001",
+    "label": "Table 4",
+    "createdAt": "2026-12-03T05:05:00.000Z",
+    "orderType": "dine-in",
+    "tableNo": "4",
+    "customerName": "Suresh",
+    "items": [
+      { "menuItemId": "m16", "code": "GR02", "name": "Peri Peri Half Chicken", "price": 280, "taxRate": 5, "qty": 1 },
+      { "menuItemId": "m8", "code": "CD04", "name": "Oreo Milkshake", "price": 140, "taxRate": 5, "qty": 1 }
+    ],
+    "discountType": "percent",
+    "discountValue": 0
+  }
+]

@@ -1,0 +1,9 @@
+[
+  { "id": "cat_hot", "name": "Hot Drinks", "slug": "hot-drinks", "image": "./images/categories/hot-drinks.png", "sortOrder": 1, "active": true, "description": "Freshly brewed filter coffee, chai & hot beverages" },
+  { "id": "cat_cold", "name": "Cold Drinks", "slug": "cold-drinks", "image": "./images/categories/cold-drinks.png", "sortOrder": 2, "active": true, "description": "Iced coffee, thick shakes & coolers" },
+  { "id": "cat_snacks", "name": "Snacks", "slug": "snacks", "image": "./images/categories/snacks.png", "sortOrder": 3, "active": true, "description": "Crispy fries & quick bites" },
+  { "id": "cat_sandwiches", "name": "Sandwiches", "slug": "sandwiches", "image": "./images/categories/sandwiches.png", "sortOrder": 4, "active": true, "description": "Grilled club & tikka sandwiches" },
+  { "id": "cat_burgers", "name": "Burgers", "slug": "burgers", "image": "./images/categories/burgers.png", "sortOrder": 5, "active": true, "description": "Crispy veg & zinger burgers" },
+  { "id": "cat_grill", "name": "Chicken & Grill", "slug": "chicken-grill", "image": "./images/categories/grill-chicken.png", "sortOrder": 6, "active": true, "description": "Flame grilled wings & peri peri chicken" },
+  { "id": "cat_desserts", "name": "Desserts", "slug": "desserts", "image": "./images/categories/desserts.png", "sortOrder": 7, "active": true, "description": "Warm brownies & ice cream" }
+]

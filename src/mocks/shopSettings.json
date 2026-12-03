@@ -1,0 +1,25 @@
+{
+  "shopName": "TemptCafe",
+  "tagline": "Fresh Brews & Flame Grill",
+  "address": "Main Road, Chennai - 600001",
+  "phone": "+91 98765 43210",
+  "gstin": "33AABCT1234F1Z5",
+  "enableTax": true,
+  "defaultTaxRate": 5,
+  "receiptFooter": "Thank you! Visit Again.",
+  "paperWidth": "58mm",
+  "ownerPin": "1234",
+  "currencySymbol": "₹",
+  "signalRHubUrl": "",
+  "kotPairingCode": "TC-KITCHEN-01",
+  "autoKotOnPay": false,
+  "kotSoundEnabled": true,
+  "theme": {
+    "presetId": "classic-light",
+    "mode": "light",
+    "primaryColor": "#18181b",
+    "bgBase": "#e8ebef",
+    "bgSurface": "#ffffff",
+    "textPrimary": "#111113"
+  }
+}
