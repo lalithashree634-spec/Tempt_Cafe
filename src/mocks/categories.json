@@ -3,7 +3,7 @@
     "id": "cat_special",
     "name": "Tempt Special",
     "slug": "tempt-special",
-    "image": "./images/categories/all.png",
+    "image": "./images/items/rice-bowl.png",
     "sortOrder": 1,
     "active": true,
     "description": "Signature Tempt Cafe specials"
@@ -12,7 +12,7 @@
     "id": "cat_starters",
     "name": "Starters",
     "slug": "starters",
-    "image": "./images/categories/grill-chicken.png",
+    "image": "./images/items/chicken-starter.png",
     "sortOrder": 2,
     "active": true,
     "description": "Crispy & spicy chicken starters"
@@ -21,7 +21,7 @@
     "id": "cat_gravy",
     "name": "Gravy",
     "slug": "gravy",
-    "image": "./images/categories/grill-chicken.png",
+    "image": "./images/items/gravy.png",
     "sortOrder": 3,
     "active": true,
     "description": "Rich traditional & masala gravies"
@@ -30,7 +30,7 @@
     "id": "cat_tawa",
     "name": "Tawa Tales",
     "slug": "tawa-tales",
-    "image": "./images/categories/all.png",
+    "image": "./images/items/parrota.png",
     "sortOrder": 4,
     "active": true,
     "description": "Chapathi, parrota & chilli parrota"
@@ -39,7 +39,7 @@
     "id": "cat_chilli",
     "name": "Chilli Collection",
     "slug": "chilli-collection",
-    "image": "./images/categories/grill-chicken.png",
+    "image": "./images/items/chicken-starter.png",
     "sortOrder": 5,
     "active": true,
     "description": "Chilli gobi, paneer, chicken 65 & lollipop"
@@ -48,7 +48,7 @@
     "id": "cat_rice_noodles",
     "name": "Rice & Noodles",
     "slug": "rice-noodles",
-    "image": "./images/categories/all.png",
+    "image": "./images/items/noodles.png",
     "sortOrder": 6,
     "active": true,
     "description": "Veg & non-veg fried rice and noodles"
@@ -57,7 +57,7 @@
     "id": "cat_shawarma",
     "name": "Shawarma",
     "slug": "shawarma",
-    "image": "./images/categories/sandwiches.png",
+    "image": "./images/items/shawarma.png",
     "sortOrder": 7,
     "active": true,
     "description": "Roll & plate shawarmas"
@@ -66,7 +66,7 @@
     "id": "cat_grilled",
     "name": "Grilled Chicken",
     "slug": "grilled-chicken",
-    "image": "./images/categories/grill-chicken.png",
+    "image": "./images/items/grill-chicken.png",
     "sortOrder": 8,
     "active": true,
     "description": "Half & full flame-grilled chicken"
@@ -75,7 +75,7 @@
     "id": "cat_snacks",
     "name": "Quick Snacks",
     "slug": "quick-snacks",
-    "image": "./images/categories/snacks.png",
+    "image": "./images/items/fries.png",
     "sortOrder": 9,
     "active": true,
     "description": "Fries, nuggets & crispy bites"
@@ -84,7 +84,7 @@
     "id": "cat_momos",
     "name": "Momos",
     "slug": "momos",
-    "image": "./images/categories/snacks.png",
+    "image": "./images/items/momos.png",
     "sortOrder": 10,
     "active": true,
     "description": "Steamed & dragon momos"
@@ -93,7 +93,7 @@
     "id": "cat_fried",
     "name": "Fried Chicken",
     "slug": "fried-chicken",
-    "image": "./images/categories/grill-chicken.png",
+    "image": "./images/items/grill-chicken.png",
     "sortOrder": 11,
     "active": true,
     "description": "Wings, lollipop, strips & popcorn"
@@ -102,7 +102,7 @@
     "id": "cat_omblette",
     "name": "Bread Omblette",
     "slug": "bread-omblette",
-    "image": "./images/categories/sandwiches.png",
+    "image": "./images/items/bread-omblette.png",
     "sortOrder": 12,
     "active": true,
     "description": "Classic, mayo, cheese & chicken bread omblette"
@@ -111,7 +111,7 @@
     "id": "cat_burgers",
     "name": "Burgers",
     "slug": "burgers",
-    "image": "./images/categories/burgers.png",
+    "image": "./images/items/burger.png",
     "sortOrder": 13,
     "active": true,
     "description": "Veg, paneer & crispy chicken burgers"
@@ -120,7 +120,7 @@
     "id": "cat_sandwich",
     "name": "Sandwich",
     "slug": "sandwich",
-    "image": "./images/categories/sandwiches.png",
+    "image": "./images/items/sandwich.png",
     "sortOrder": 14,
     "active": true,
     "description": "Grilled, club & choco sandwiches"
@@ -129,7 +129,7 @@
     "id": "cat_wraps",
     "name": "Wraps",
     "slug": "wraps",
-    "image": "./images/categories/sandwiches.png",
+    "image": "./images/items/shawarma.png",
     "sortOrder": 15,
     "active": true,
     "description": "Veg, paneer, chicken wraps & jumbo roll"
@@ -138,7 +138,7 @@
     "id": "cat_waffles",
     "name": "Waffles",
     "slug": "waffles",
-    "image": "./images/categories/desserts.png",
+    "image": "./images/items/waffle.png",
     "sortOrder": 16,
     "active": true,
     "description": "Belgian chocolate & ice cream waffles"
@@ -147,7 +147,7 @@
     "id": "cat_brownies",
     "name": "Brownies",
     "slug": "brownies",
-    "image": "./images/categories/desserts.png",
+    "image": "./images/items/brownie.png",
     "sortOrder": 17,
     "active": true,
     "description": "Warm, sizzling & double chocolate brownies"
@@ -156,7 +156,7 @@
     "id": "cat_icecream",
     "name": "Ice Cream Scoop",
     "slug": "ice-cream-scoop",
-    "image": "./images/categories/desserts.png",
+    "image": "./images/items/ice-cream.png",
     "sortOrder": 18,
     "active": true,
     "description": "Vanilla, strawberry & butterscotch scoops"
@@ -165,7 +165,7 @@
     "id": "cat_milk_drinks",
     "name": "Milk Drinks",
     "slug": "milk-drinks",
-    "image": "./images/categories/cold-drinks.png",
+    "image": "./images/items/mango-shake.png",
     "sortOrder": 19,
     "active": true,
     "description": "Rose milk & badam milk (500ml)"
@@ -174,7 +174,7 @@
     "id": "cat_juices",
     "name": "Juices",
     "slug": "juices",
-    "image": "./images/categories/cold-drinks.png",
+    "image": "./images/items/iced-tea.png",
     "sortOrder": 20,
     "active": true,
     "description": "Fresh fruit juices (Small & Large 700ml)"
@@ -183,7 +183,7 @@
     "id": "cat_milkshakes",
     "name": "Milkshakes",
     "slug": "milkshakes",
-    "image": "./images/categories/cold-drinks.png",
+    "image": "./images/items/oreo-shake.png",
     "sortOrder": 21,
     "active": true,
     "description": "Oreo, KitKat, Sharjah & thick shakes"
@@ -192,7 +192,7 @@
     "id": "cat_mojito",
     "name": "Mojito",
     "slug": "mojito",
-    "image": "./images/categories/cold-drinks.png",
+    "image": "./images/items/iced-tea.png",
     "sortOrder": 22,
     "active": true,
     "description": "Refreshing mint & fruity mojitos"
@@ -201,7 +201,7 @@
     "id": "cat_falooda",
     "name": "Falooda",
     "slug": "falooda",
-    "image": "./images/categories/desserts.png",
+    "image": "./images/items/ice-cream.png",
     "sortOrder": 23,
     "active": true,
     "description": "Royal, dry fruit & classic falooda"
@@ -210,7 +210,7 @@
     "id": "cat_combos",
     "name": "Tempt Combos",
     "slug": "tempt-combos",
-    "image": "./images/categories/all.png",
+    "image": "./images/items/burger.png",
     "sortOrder": 24,
     "active": true,
     "description": "Veg, Non-Veg & Fried Chicken value combos"
