@@ -1,0 +1,12 @@
+import mockSettings from '../../mocks/shopSettings.json';
+import mockCategories from '../../mocks/categories.json';
+import mockMenuItems from '../../mocks/menuItems.json';
+import mockOrders from '../../mocks/orders.json';
+import mockHeldOrders from '../../mocks/heldOrders.json';
+import mockKotTickets from '../../mocks/kotTickets.json';
+export const DEFAULT_SETTINGS = mockSettings;
+export const DEFAULT_CATEGORIES = mockCategories;
+export const DEFAULT_MENU_ITEMS = mockMenuItems;
+export const DEFAULT_ORDERS = mockOrders;
+export const DEFAULT_HELD_ORDERS = mockHeldOrders;
+export const DEFAULT_KOT_TICKETS = mockKotTickets;
