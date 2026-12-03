@@ -1,8 +1,8 @@
 import { DEFAULT_CATEGORIES, DEFAULT_HELD_ORDERS, DEFAULT_KOT_TICKETS, DEFAULT_MENU_ITEMS, DEFAULT_ORDERS, DEFAULT_SETTINGS, } from '../data/seedData.js';
 const KEYS = {
     SETTINGS: 'temptcafe_pos_settings_v1',
-    CATEGORIES: 'temptcafe_pos_categories_v1',
-    MENU: 'temptcafe_pos_menu_v1',
+    CATEGORIES: 'temptcafe_pos_categories_v2',
+    MENU: 'temptcafe_pos_menu_v2',
     ORDERS: 'temptcafe_pos_orders_v1',
     HELD: 'temptcafe_pos_held_v1',
     KOT: 'temptcafe_pos_kot_v1',
