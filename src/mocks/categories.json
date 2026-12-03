@@ -1,9 +1,218 @@
 [
-  { "id": "cat_hot", "name": "Hot Drinks", "slug": "hot-drinks", "image": "./images/categories/hot-drinks.png", "sortOrder": 1, "active": true, "description": "Freshly brewed filter coffee, chai & hot beverages" },
-  { "id": "cat_cold", "name": "Cold Drinks", "slug": "cold-drinks", "image": "./images/categories/cold-drinks.png", "sortOrder": 2, "active": true, "description": "Iced coffee, thick shakes & coolers" },
-  { "id": "cat_snacks", "name": "Snacks", "slug": "snacks", "image": "./images/categories/snacks.png", "sortOrder": 3, "active": true, "description": "Crispy fries & quick bites" },
-  { "id": "cat_sandwiches", "name": "Sandwiches", "slug": "sandwiches", "image": "./images/categories/sandwiches.png", "sortOrder": 4, "active": true, "description": "Grilled club & tikka sandwiches" },
-  { "id": "cat_burgers", "name": "Burgers", "slug": "burgers", "image": "./images/categories/burgers.png", "sortOrder": 5, "active": true, "description": "Crispy veg & zinger burgers" },
-  { "id": "cat_grill", "name": "Chicken & Grill", "slug": "chicken-grill", "image": "./images/categories/grill-chicken.png", "sortOrder": 6, "active": true, "description": "Flame grilled wings & peri peri chicken" },
-  { "id": "cat_desserts", "name": "Desserts", "slug": "desserts", "image": "./images/categories/desserts.png", "sortOrder": 7, "active": true, "description": "Warm brownies & ice cream" }
+  {
+    "id": "cat_special",
+    "name": "Tempt Special",
+    "slug": "tempt-special",
+    "image": "./images/categories/all.png",
+    "sortOrder": 1,
+    "active": true,
+    "description": "Signature Tempt Cafe specials"
+  },
+  {
+    "id": "cat_starters",
+    "name": "Starters",
+    "slug": "starters",
+    "image": "./images/categories/grill-chicken.png",
+    "sortOrder": 2,
+    "active": true,
+    "description": "Crispy & spicy chicken starters"
+  },
+  {
+    "id": "cat_gravy",
+    "name": "Gravy",
+    "slug": "gravy",
+    "image": "./images/categories/grill-chicken.png",
+    "sortOrder": 3,
+    "active": true,
+    "description": "Rich traditional & masala gravies"
+  },
+  {
+    "id": "cat_tawa",
+    "name": "Tawa Tales",
+    "slug": "tawa-tales",
+    "image": "./images/categories/all.png",
+    "sortOrder": 4,
+    "active": true,
+    "description": "Chapathi, parrota & chilli parrota"
+  },
+  {
+    "id": "cat_chilli",
+    "name": "Chilli Collection",
+    "slug": "chilli-collection",
+    "image": "./images/categories/grill-chicken.png",
+    "sortOrder": 5,
+    "active": true,
+    "description": "Chilli gobi, paneer, chicken 65 & lollipop"
+  },
+  {
+    "id": "cat_rice_noodles",
+    "name": "Rice & Noodles",
+    "slug": "rice-noodles",
+    "image": "./images/categories/all.png",
+    "sortOrder": 6,
+    "active": true,
+    "description": "Veg & non-veg fried rice and noodles"
+  },
+  {
+    "id": "cat_shawarma",
+    "name": "Shawarma",
+    "slug": "shawarma",
+    "image": "./images/categories/sandwiches.png",
+    "sortOrder": 7,
+    "active": true,
+    "description": "Roll & plate shawarmas"
+  },
+  {
+    "id": "cat_grilled",
+    "name": "Grilled Chicken",
+    "slug": "grilled-chicken",
+    "image": "./images/categories/grill-chicken.png",
+    "sortOrder": 8,
+    "active": true,
+    "description": "Half & full flame-grilled chicken"
+  },
+  {
+    "id": "cat_snacks",
+    "name": "Quick Snacks",
+    "slug": "quick-snacks",
+    "image": "./images/categories/snacks.png",
+    "sortOrder": 9,
+    "active": true,
+    "description": "Fries, nuggets & crispy bites"
+  },
+  {
+    "id": "cat_momos",
+    "name": "Momos",
+    "slug": "momos",
+    "image": "./images/categories/snacks.png",
+    "sortOrder": 10,
+    "active": true,
+    "description": "Steamed & dragon momos"
+  },
+  {
+    "id": "cat_fried",
+    "name": "Fried Chicken",
+    "slug": "fried-chicken",
+    "image": "./images/categories/grill-chicken.png",
+    "sortOrder": 11,
+    "active": true,
+    "description": "Wings, lollipop, strips & popcorn"
+  },
+  {
+    "id": "cat_omblette",
+    "name": "Bread Omblette",
+    "slug": "bread-omblette",
+    "image": "./images/categories/sandwiches.png",
+    "sortOrder": 12,
+    "active": true,
+    "description": "Classic, mayo, cheese & chicken bread omblette"
+  },
+  {
+    "id": "cat_burgers",
+    "name": "Burgers",
+    "slug": "burgers",
+    "image": "./images/categories/burgers.png",
+    "sortOrder": 13,
+    "active": true,
+    "description": "Veg, paneer & crispy chicken burgers"
+  },
+  {
+    "id": "cat_sandwich",
+    "name": "Sandwich",
+    "slug": "sandwich",
+    "image": "./images/categories/sandwiches.png",
+    "sortOrder": 14,
+    "active": true,
+    "description": "Grilled, club & choco sandwiches"
+  },
+  {
+    "id": "cat_wraps",
+    "name": "Wraps",
+    "slug": "wraps",
+    "image": "./images/categories/sandwiches.png",
+    "sortOrder": 15,
+    "active": true,
+    "description": "Veg, paneer, chicken wraps & jumbo roll"
+  },
+  {
+    "id": "cat_waffles",
+    "name": "Waffles",
+    "slug": "waffles",
+    "image": "./images/categories/desserts.png",
+    "sortOrder": 16,
+    "active": true,
+    "description": "Belgian chocolate & ice cream waffles"
+  },
+  {
+    "id": "cat_brownies",
+    "name": "Brownies",
+    "slug": "brownies",
+    "image": "./images/categories/desserts.png",
+    "sortOrder": 17,
+    "active": true,
+    "description": "Warm, sizzling & double chocolate brownies"
+  },
+  {
+    "id": "cat_icecream",
+    "name": "Ice Cream Scoop",
+    "slug": "ice-cream-scoop",
+    "image": "./images/categories/desserts.png",
+    "sortOrder": 18,
+    "active": true,
+    "description": "Vanilla, strawberry & butterscotch scoops"
+  },
+  {
+    "id": "cat_milk_drinks",
+    "name": "Milk Drinks",
+    "slug": "milk-drinks",
+    "image": "./images/categories/cold-drinks.png",
+    "sortOrder": 19,
+    "active": true,
+    "description": "Rose milk & badam milk (500ml)"
+  },
+  {
+    "id": "cat_juices",
+    "name": "Juices",
+    "slug": "juices",
+    "image": "./images/categories/cold-drinks.png",
+    "sortOrder": 20,
+    "active": true,
+    "description": "Fresh fruit juices (Small & Large 700ml)"
+  },
+  {
+    "id": "cat_milkshakes",
+    "name": "Milkshakes",
+    "slug": "milkshakes",
+    "image": "./images/categories/cold-drinks.png",
+    "sortOrder": 21,
+    "active": true,
+    "description": "Oreo, KitKat, Sharjah & thick shakes"
+  },
+  {
+    "id": "cat_mojito",
+    "name": "Mojito",
+    "slug": "mojito",
+    "image": "./images/categories/cold-drinks.png",
+    "sortOrder": 22,
+    "active": true,
+    "description": "Refreshing mint & fruity mojitos"
+  },
+  {
+    "id": "cat_falooda",
+    "name": "Falooda",
+    "slug": "falooda",
+    "image": "./images/categories/desserts.png",
+    "sortOrder": 23,
+    "active": true,
+    "description": "Royal, dry fruit & classic falooda"
+  },
+  {
+    "id": "cat_combos",
+    "name": "Tempt Combos",
+    "slug": "tempt-combos",
+    "image": "./images/categories/all.png",
+    "sortOrder": 24,
+    "active": true,
+    "description": "Veg, Non-Veg & Fried Chicken value combos"
+  }
 ]
