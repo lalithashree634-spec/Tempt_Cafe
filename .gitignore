@@ -5,10 +5,3 @@ dist/
 *.local
 *.log
 .DS_Store
-
-# Android / Capacitor build artifacts
-android/.gradle/
-android/build/
-android/app/build/
-android/capacitor-cordova-android-plugins/build/
-android/local.properties

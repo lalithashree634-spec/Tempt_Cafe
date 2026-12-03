@@ -1,33 +1,4 @@
 const AUTH_TOKEN_KEY = 'temptcafe_auth_token_v1';
-const API_BASE_KEY = 'temptcafe_api_base_v1';
-
-export function getApiBaseUrl() {
-  try {
-    const custom = localStorage.getItem(API_BASE_KEY)?.trim();
-    if (custom) return custom.replace(/\/+$/, '');
-  } catch {
-    // Ignore storage error
-  }
-  const isNative = Boolean(typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.());
-  if (isNative) {
-    const hostIp = import.meta.env.VITE_LOCAL_IP || 'localhost';
-    return `http://${hostIp}:4000`;
-  }
-  return '';
-}
-
-export function setApiBaseUrl(url) {
-  try {
-    const clean = String(url || '').trim().replace(/\/+$/, '');
-    if (clean) {
-      localStorage.setItem(API_BASE_KEY, clean);
-    } else {
-      localStorage.removeItem(API_BASE_KEY);
-    }
-  } catch {
-    // Ignore storage error
-  }
-}
 
 export function getStoredAuthToken() {
   try {
@@ -61,7 +32,7 @@ async function apiRequest(path, options = {}) {
 
   let res;
   try {
-    res = await fetch(`${getApiBaseUrl()}${path}`, {
+    res = await fetch(path, {
       ...options,
       headers,
     });
