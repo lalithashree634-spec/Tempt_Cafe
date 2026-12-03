@@ -45,7 +45,16 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          set +e
+          ./gradlew assembleDebug --no-daemon --stacktrace > gradle.log 2>&1
+          CODE=$?
+          cat gradle.log
+          if [ $CODE -ne 0 ]; then
+            ERR=$(grep -E "FAILURE:|What went wrong:|^\* |> " gradle.log | head -n 12 | tr '\n' ' ')
+            echo "::error::Gradle failed: $ERR"
+            exit $CODE
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
