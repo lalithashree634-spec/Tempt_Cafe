@@ -6,11 +6,12 @@ import { calculateBillTotals, formatCurrency, roundMoney } from '../../js/utils/
 import { KotPrintModal } from '../../components/modals/KotPrintModal.jsx';
 import { ReceiptModal } from '../../components/modals/ReceiptModal.jsx';
 import { HeldOrdersDrawer } from './components/HeldOrdersDrawer.jsx';
+import { KotRecallDrawer } from './components/KotRecallDrawer.jsx';
 import { PosCartPanel } from './components/PosCartPanel.jsx';
 import { PosCatalog } from './components/PosCatalog.jsx';
 import '../../styles/pos.scss';
 export const PosPage = () => {
-    const { settings, categories, menu, heldOrders, sendKot, completeOrder, holdOrder, removeHeldOrder, } = usePos();
+    const { settings, categories, menu, heldOrders, kotTickets, sendKot, linkKotBill, completeOrder, holdOrder, removeHeldOrder, } = usePos();
     const searchRef = useRef(null);
     const [search, setSearch] = useState('');
     const deferredSearch = useDeferredValue(search);
@@ -32,6 +33,8 @@ export const PosPage = () => {
     const [editingNoteKey, setEditingNoteKey] = useState(null);
     const [mobileCartOpen, setMobileCartOpen] = useState(false);
     const [heldDrawerOpen, setHeldDrawerOpen] = useState(false);
+    const [kotDrawerOpen, setKotDrawerOpen] = useState(false);
+    const [activeKot, setActiveKot] = useState(null);
     const [receiptOrder, setReceiptOrder] = useState(null);
     const [kotTicketPreview, setKotTicketPreview] = useState(null);
     const sym = settings.currencySymbol;
@@ -164,7 +167,10 @@ export const PosPage = () => {
         setPaymentSplit({ cash: 0, upi: 0, card: 0 });
         setPaymentMethod('cash');
         setEditingNoteKey(null);
+        setActiveKot(null);
     };
+    const menuById = useMemo(() => new Map(menu.map((m) => [m.id, m])), [menu]);
+    const unpaidKots = useMemo(() => kotTickets.filter((k) => k && k.status !== 'cancelled' && !k.billNo), [kotTickets]);
     const handleSendKot = () => {
         if (cart.length === 0) {
             message.warning('Add items before sending KOT');
@@ -176,8 +182,10 @@ export const PosPage = () => {
             tableNo,
             customerName,
         });
+        resetCurrentCart();
+        setMobileCartOpen(false);
         setKotTicketPreview(ticket);
-        message.success(`${ticket.kotNo} sent to Kitchen (${ticket.stations.join(', ')})`);
+        message.success(`${ticket.kotNo} sent to Kitchen — recall from KOTs when ready to pay`);
     };
     const handleHoldOrder = () => {
         if (cart.length === 0) {
@@ -197,7 +205,11 @@ export const PosPage = () => {
             discountType,
             discountValue,
         });
+        const kotToLink = activeKot?.id;
         resetCurrentCart();
+        if (kotToLink) {
+            linkKotBill(kotToLink, saved.billNo);
+        }
         setMobileCartOpen(false);
         message.success(`Held "${label}"`);
     };
@@ -218,9 +230,40 @@ export const PosPage = () => {
         setDiscountType(held.discountType);
         setDiscountValue(held.discountValue);
         setShowDiscount(held.discountValue > 0);
+        setActiveKot(null);
         removeHeldOrder(held.id);
         setHeldDrawerOpen(false);
         message.success(`Recalled "${held.label}"`);
+    };
+    const handleRecallKot = (ticket) => {
+        if (cart.length > 0) {
+            message.warning('Clear or hold the current cart before recalling a KOT');
+            return;
+        }
+        const recalledItems = (ticket.items || []).map((line) => {
+            const prod = menuById.get(line.menuItemId);
+            return {
+                lineKey: line.lineKey ?? line.menuItemId,
+                menuItemId: line.menuItemId,
+                code: line.code || prod?.code || 'ITEM',
+                name: line.name || prod?.name || 'Item',
+                price: prod?.price ?? 0,
+                taxRate: prod?.taxRate ?? settings.defaultTaxRate ?? 5,
+                qty: line.qty || 1,
+                note: line.note,
+            };
+        });
+        setCart(recalledItems);
+        setOrderType(ticket.orderType || 'dine-in');
+        setTableNo(ticket.tableNo ?? '');
+        setCustomerName(ticket.customerName ?? '');
+        setCustomerPhone('');
+        setShowCustomer(Boolean(ticket.customerName));
+        setShowDiscount(false);
+        setDiscountValue(0);
+        setActiveKot({ id: ticket.id, kotNo: ticket.kotNo });
+        setKotDrawerOpen(false);
+        message.success(`Recalled ${ticket.kotNo} for billing`);
     };
     const handleCheckout = () => {
         if (cart.length === 0) {
@@ -250,7 +293,11 @@ export const PosPage = () => {
             paymentSplit,
             cashReceived,
         });
+        const kotToLink = activeKot?.id;
         resetCurrentCart();
+        if (kotToLink) {
+            linkKotBill(kotToLink, saved.billNo);
+        }
         setMobileCartOpen(false);
         setReceiptOrder(saved);
         message.success(`Bill ${saved.billNo} completed!`);
@@ -262,6 +309,8 @@ export const PosPage = () => {
         cart,
         totalItemCount,
         heldCount: heldOrders.length,
+        unpaidKotCount: unpaidKots.length,
+        activeKotNo: activeKot?.kotNo || '',
         orderType,
         onOrderTypeChange: setOrderType,
         tableNo,
@@ -280,6 +329,7 @@ export const PosPage = () => {
         onClearCart: resetCurrentCart,
         onHoldOrder: handleHoldOrder,
         onOpenHeldDrawer: () => setHeldDrawerOpen(true),
+        onOpenKotDrawer: () => setKotDrawerOpen(true),
         showDiscount,
         onToggleDiscount: () => {
             if (showDiscount) {
@@ -339,6 +389,8 @@ export const PosPage = () => {
       </Drawer>
 
       <HeldOrdersDrawer open={heldDrawerOpen} heldOrders={heldOrders} enableTax={settings.enableTax} currencySymbol={sym} onClose={() => setHeldDrawerOpen(false)} onRecall={handleRecallHeld} onDiscard={removeHeldOrder}/>
+
+      <KotRecallDrawer open={kotDrawerOpen} tickets={unpaidKots} menuById={menuById} enableTax={settings.enableTax} currencySymbol={sym} onClose={() => setKotDrawerOpen(false)} onRecall={handleRecallKot}/>
 
       <ReceiptModal order={receiptOrder} settings={settings} onClose={() => setReceiptOrder(null)}/>
 

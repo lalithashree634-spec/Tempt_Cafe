@@ -374,6 +374,18 @@ export const PosProvider = ({ children }) => {
             updatedAt,
         });
     }, []);
+    const linkKotBill = useCallback((kotId, billNo) => {
+        if (!kotId || !billNo)
+            return;
+        const updatedAt = new Date().toISOString();
+        setKotTickets((prev) => {
+            const next = prev.map((k) => k.id === kotId ? { ...k, billNo, updatedAt } : k);
+            kotTicketsRef.current = next;
+            posStorage.saveKots(next);
+            syncDb('kotTickets', next);
+            return next;
+        });
+    }, []);
     const completeOrder = useCallback((input) => {
         const totals = calculateBillTotals(input.items, input.discountType, input.discountValue, settings.enableTax);
         let paymentSplit = { cash: 0, upi: 0, card: 0 };
@@ -551,6 +563,7 @@ export const PosProvider = ({ children }) => {
         adjustStock,
         sendKot,
         updateKotStatus,
+        linkKotBill,
         completeOrder,
         voidOrder,
         holdOrder,
@@ -588,6 +601,7 @@ export const PosProvider = ({ children }) => {
         adjustStock,
         sendKot,
         updateKotStatus,
+        linkKotBill,
         completeOrder,
         voidOrder,
         holdOrder,

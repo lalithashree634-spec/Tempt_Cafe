@@ -1,15 +1,23 @@
 import React from 'react';
-import { Badge, Button, Input, InputNumber, Segmented, Space, Tooltip } from 'antd';
+import { Badge, Button, Input, InputNumber, Segmented, Space, Tag, Tooltip } from 'antd';
 import { DeleteOutlined, EditOutlined, FireOutlined, PauseCircleOutlined, PrinterOutlined, ShoppingCartOutlined, UserOutlined, } from '@ant-design/icons';
 import { formatCurrency } from '../../../js/utils/billing.js';
 /** Right-hand POS bill / cart panel reused across desktop column and mobile drawer. */
-export const PosCartPanel = ({ cart, totalItemCount, heldCount, orderType, onOrderTypeChange, tableNo, onTableNoChange, showCustomer, onToggleCustomer, customerName, onCustomerNameChange, customerPhone, onCustomerPhoneChange, editingNoteKey, onToggleNoteEdit, onCloseNoteEdit, onUpdateQty, onUpdateNote, onClearCart, onHoldOrder, onOpenHeldDrawer, showDiscount, onToggleDiscount, discountType, onDiscountTypeChange, discountValue, onDiscountValueChange, enableTax, totals, currencySymbol, paymentMethod, onPaymentMethodChange, showCashCalc, onOpenCashCalc, cashReceived, onCashReceivedChange, changeDue, paymentSplit, onPaymentSplitChange, onSendKot, onCheckout, }) => (<div className="pos-cart">
+export const PosCartPanel = ({ cart, totalItemCount, heldCount, unpaidKotCount, activeKotNo, orderType, onOrderTypeChange, tableNo, onTableNoChange, showCustomer, onToggleCustomer, customerName, onCustomerNameChange, customerPhone, onCustomerPhoneChange, editingNoteKey, onToggleNoteEdit, onCloseNoteEdit, onUpdateQty, onUpdateNote, onClearCart, onHoldOrder, onOpenHeldDrawer, onOpenKotDrawer, showDiscount, onToggleDiscount, discountType, onDiscountTypeChange, discountValue, onDiscountValueChange, enableTax, totals, currencySymbol, paymentMethod, onPaymentMethodChange, showCashCalc, onOpenCashCalc, cashReceived, onCashReceivedChange, changeDue, paymentSplit, onPaymentSplitChange, onSendKot, onCheckout, }) => (<div className="pos-cart">
     <div className="pos-cart__head">
       <div className="pos-cart__title-row">
-        <span className="pos-cart__title">
-          Current Bill {totalItemCount > 0 ? `(${totalItemCount})` : ''}
-        </span>
+        <Space size={6}>
+          <span className="pos-cart__title">
+            Bill {totalItemCount > 0 ? `(${totalItemCount})` : ''}
+          </span>
+          {activeKotNo && <Tag>{activeKotNo}</Tag>}
+        </Space>
         <Space size={4}>
+          <Badge count={unpaidKotCount} size="small" color="var(--accent)" classNames={{ indicator: 'pos-cart-badge' }} offset={[-2, 2]}>
+            <Button size="small" icon={<FireOutlined />} onClick={onOpenKotDrawer}>
+              KOTs
+            </Button>
+          </Badge>
           <Tooltip title="Hold current bill">
             <Button size="small" onClick={onHoldOrder} disabled={cart.length === 0}>
               Hold
