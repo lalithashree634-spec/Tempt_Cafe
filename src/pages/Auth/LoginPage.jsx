@@ -59,8 +59,8 @@ export const LoginPage = ({ shopName = 'TemptCafe', onBack }) => {
       <div className="login-shell">
         <div className="login-left">
           {onBack && (
-            <button type="button" className="login-left__switch-link" style={{ alignSelf: 'flex-start', marginBottom: 4 }} onClick={onBack}>
-              <ArrowLeftOutlined /> Back
+            <button type="button" className="login-left__back" onClick={onBack}>
+              <ArrowLeftOutlined /> Home
             </button>
           )}
           <img src="./logo.png" alt={shopName} className="login-left__logo" />
@@ -118,15 +118,15 @@ export const LoginPage = ({ shopName = 'TemptCafe', onBack }) => {
               </Form.Item>
             )}
 
-            <button type="button" className="login-left__switch-link" onClick={toggleMode}>
-              {mode === 'password' ? 'Login with Staff PIN instead?' : 'Login with Username & Password?'}
-            </button>
-
             <div className="login-left__submit-wrap">
               <Button type="primary" htmlType="submit" loading={submitting} className="login-pill-btn">
                 SIGN IN
               </Button>
             </div>
+
+            <button type="button" className="login-left__switch-link" onClick={toggleMode}>
+              {mode === 'password' ? 'Login with Staff PIN instead?' : 'Login with Username & Password?'}
+            </button>
           </Form>
         </div>
 
