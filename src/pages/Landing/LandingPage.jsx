@@ -203,46 +203,43 @@ export const LandingPage = ({ onSignIn }) => {
       </header>
 
       <main className="landing-main">
-        {/* Hero Split */}
-        <section className="landing-split">
-          <div className="landing-hero">
-            <span className="landing-pill hero-anim hero-anim--1">
-              <span className="landing-pill__dot" aria-hidden="true" />
-              Multi-Shop POS · Offline SQLite Speed
-            </span>
-            <h1 className="landing-title hero-anim hero-anim--2">
-              One Billing System.<br />
-              <span>Every Shop You Run.</span>
-            </h1>
-            <p className="landing-sub hero-anim hero-anim--3">
-              Built for Cafes, Bakeries, Maligai Stores, Electricals, and Departmental Counters.
-              Sign in once to view all your companies, click any outlet, and start billing in under 2 seconds.
-            </p>
+        {/* Centered Hero */}
+        <section className="landing-hero-center">
+          <span className="landing-pill hero-anim hero-anim--1">
+            <span className="landing-pill__dot" aria-hidden="true" />
+            Multi-Shop POS · Offline SQLite Speed
+          </span>
+          <h1 className="landing-title hero-anim hero-anim--2">
+            One Billing System.<br />
+            <span>Every Shop You Run.</span>
+          </h1>
+          <p className="landing-sub hero-anim hero-anim--3">
+            Built for Cafes, Bakeries, Maligai Stores, Electricals, and Departmental Counters.
+            Sign in once to view all your companies, click any outlet, and start billing in under 2 seconds.
+          </p>
 
-            <div className="landing-actions hero-anim hero-anim--4">
-              <button type="button" className="mono-btn-primary" onClick={onSignIn}>
-                Sign In to Your Shops <ArrowRightOutlined />
-              </button>
-              <a href="#features" className="mono-btn-ghost">
-                Explore Features
-              </a>
-            </div>
+          <div className="landing-actions hero-anim hero-anim--4">
+            <button type="button" className="mono-btn-primary" onClick={onSignIn}>
+              Sign In to Your Shops <ArrowRightOutlined />
+            </button>
+            <a href="#features" className="mono-btn-ghost">
+              Explore Features
+            </a>
           </div>
 
-          {/* Interactive Animated Mockup Card */}
-          <aside className="landing-preview hero-anim hero-anim--3" aria-label="POS workspace and bill preview">
+          {/* Wide Interactive Workspace Showcase */}
+          <div className="landing-showcase hero-anim hero-anim--4" aria-label="POS workspace and bill preview">
             <div className="landing-preview__bar">
               <div className="landing-preview__dots" aria-hidden="true">
                 <span />
                 <span />
                 <span />
               </div>
-              <span className="landing-preview__label">Live Counter Preview</span>
+              <span className="landing-preview__label">Live Multi-Shop Counter</span>
             </div>
 
-            <div className="landing-preview__split">
-              <div className="landing-preview__shops">
-                <div className="landing-preview__mini-title">Your Companies</div>
+            <div className="landing-showcase__body">
+              <div className="landing-showcase__shops">
                 {PREVIEW_SHOPS.map((shop, idx) => {
                   const isActive = idx === previewIdx;
                   return (
@@ -291,7 +288,7 @@ export const LandingPage = ({ onSignIn }) => {
                 </div>
               </div>
             </div>
-          </aside>
+          </div>
         </section>
 
         {/* Metrics Strip */}
