@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import { hashPassword, signToken, verifyPassword, verifyToken } from './auth.mjs';
 import {
   db,
@@ -15,6 +17,38 @@ import {
 
 const PORT = Number(process.env.PORT || 4000);
 const MAX_BODY_BYTES = 15 * 1024 * 1024; // 15MB for base64 image uploads & JSON backups
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+};
+
+function tryServeDist(req, res, pathname) {
+  if (req.method !== 'GET' || pathname.startsWith('/api')) return false;
+  if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) return false;
+
+  const cleanRel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const candidate = path.resolve(DIST_DIR, cleanRel);
+  const insideDist = candidate.startsWith(DIST_DIR);
+  const target = insideDist && fs.existsSync(candidate) && fs.statSync(candidate).isFile()
+    ? candidate
+    : path.join(DIST_DIR, 'index.html');
+
+  const ext = path.extname(target).toLowerCase();
+  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+  fs.createReadStream(target).pipe(res);
+  return true;
+}
 
 function sendJson(res, status, data) {
   const payload = JSON.stringify(data);
@@ -91,6 +125,10 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
 
   try {
+    if (tryServeDist(req, res, pathname)) {
+      return;
+    }
+
     if (req.method === 'GET' && pathname === '/api/health') {
       sendJson(res, 200, { ok: true, db: 'sqlite' });
       return;

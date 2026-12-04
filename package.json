@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "start": "npm run build && node --no-warnings server/index.mjs",
     "server": "node --no-warnings server/index.mjs",
     "client": "vite",
     "build": "vite build",

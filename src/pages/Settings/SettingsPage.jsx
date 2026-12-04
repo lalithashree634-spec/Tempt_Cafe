@@ -10,7 +10,7 @@ import { ShopProfileFormCard } from './components/ShopProfileFormCard.jsx';
 import { StaffUsersCard } from './components/StaffUsersCard.jsx';
 import { ThemeSettingsCard } from './components/ThemeSettingsCard.jsx';
 export const SettingsPage = () => {
-    const { settings, updateSettings, restoreBackup, resetDemo } = usePos();
+    const { settings, dbStatus, refreshFromDb, updateSettings, restoreBackup, resetDemo } = usePos();
     const [form] = Form.useForm();
     const fileInputRef = useRef(null);
     const [restoring, setRestoring] = useState(false);
@@ -81,10 +81,16 @@ export const SettingsPage = () => {
         </Col>
 
         <Col xs={24} lg={9}>
-          <BackupRestoreCard fileInputRef={fileInputRef} restoring={restoring} onExportBackup={handleExportBackup} onImportFile={handleImportFile} onResetDemo={() => {
+          <BackupRestoreCard fileInputRef={fileInputRef} restoring={restoring} dbStatus={dbStatus} onSyncDb={async () => {
+            const ok = await refreshFromDb();
+            if (ok)
+                message.success('Synced with SQLite database');
+            else
+                message.warning('Could not reach SQLite server');
+        }} onExportBackup={handleExportBackup} onImportFile={handleImportFile} onResetDemo={() => {
             resetDemo();
             form.setFieldsValue(posStorage.loadSettings());
-            message.success('Mock JSON data restored');
+            message.success('Default menu restored');
         }}/>
         </Col>
 

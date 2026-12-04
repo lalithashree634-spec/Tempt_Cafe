@@ -5,11 +5,6 @@ import { KotRealtimeClient, playKotChime, } from '../js/services/kotRealtime.js'
 import { calculateBillTotals, createId, generateBillNo, generateKotNo, roundMoney, } from '../js/utils/billing.js';
 import { useAuth } from './AuthContext.jsx';
 const PosContext = createContext(null);
-function syncDb(collection, data) {
-    void posApi.saveCollection(collection, data).catch(() => {
-        // Offline/localStorage fallback remains active
-    });
-}
 export const PosProvider = ({ children }) => {
     const { user } = useAuth();
     const [settings, setSettings] = useState(() => posStorage.loadSettings());
@@ -20,17 +15,20 @@ export const PosProvider = ({ children }) => {
     const [kotTickets, setKotTickets] = useState(() => posStorage.loadKots());
     const [lastKotNotice, setLastKotNotice] = useState(null);
     const [role, setRole] = useState(() => user?.role || 'cashier');
+    const [dbStatus, setDbStatus] = useState('syncing');
     const [kotConnectionState, setKotConnectionState] = useState('local-paired');
     const [kotConnectionDetail, setKotConnectionDetail] = useState('');
-    useEffect(() => {
-        if (!user)
-            return;
-        setRole(user.role);
-        let cancelled = false;
-        posApi.bootstrap()
-            .then((data) => {
-            if (cancelled || !data)
-                return;
+    const syncDb = useCallback((collection, data) => {
+        void posApi.saveCollection(collection, data)
+            .then(() => setDbStatus('connected'))
+            .catch(() => setDbStatus('offline'));
+    }, []);
+    const refreshFromDb = useCallback(async () => {
+        setDbStatus('syncing');
+        try {
+            const data = await posApi.bootstrap();
+            if (!data)
+                return false;
             if (data.settings) {
                 posStorage.saveSettings(data.settings);
                 setSettings(posStorage.loadSettings());
@@ -55,14 +53,20 @@ export const PosProvider = ({ children }) => {
                 posStorage.saveKots(data.kotTickets);
                 setKotTickets(posStorage.loadKots());
             }
-        })
-            .catch(() => {
-            // Keep cached data if offline
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [user]);
+            setDbStatus('connected');
+            return true;
+        }
+        catch {
+            setDbStatus('offline');
+            return false;
+        }
+    }, []);
+    useEffect(() => {
+        if (!user)
+            return;
+        setRole(user.role);
+        void refreshFromDb();
+    }, [user, refreshFromDb]);
     const kotTicketsRef = useRef(kotTickets);
     kotTicketsRef.current = kotTickets;
     const soundEnabledRef = useRef(settings.kotSoundEnabled ?? true);
@@ -523,6 +527,8 @@ export const PosProvider = ({ children }) => {
         orders,
         heldOrders,
         kotTickets,
+        dbStatus,
+        refreshFromDb,
         kotConnectionState,
         kotConnectionDetail,
         lastKotNotice,
@@ -558,6 +564,8 @@ export const PosProvider = ({ children }) => {
         orders,
         heldOrders,
         kotTickets,
+        dbStatus,
+        refreshFromDb,
         kotConnectionState,
         kotConnectionDetail,
         lastKotNotice,
