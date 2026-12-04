@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { App as AntdApp, ConfigProvider, Drawer, theme, message } from 'antd';
-import { AppstoreOutlined, BarChartOutlined, FileTextOutlined, FireOutlined, SettingOutlined, ShopOutlined, } from '@ant-design/icons';
+import { AppstoreOutlined, BarChartOutlined, FileTextOutlined, SettingOutlined, ShopOutlined, SnippetsOutlined, } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { PosProvider, usePos } from './context/PosContext.jsx';
@@ -19,7 +19,7 @@ import { SettingsPage } from './pages/Settings/SettingsPage.jsx';
 import { deriveThemeCssVars, resolveThemeConfig } from './js/utils/themes.js';
 const NAV_ITEMS = [
     { key: 'pos', path: '/pos', label: 'POS Billing', icon: <ShopOutlined />, roles: ['owner', 'cashier'] },
-    { key: 'kot', path: '/kot', label: 'Kitchen KOT', icon: <FireOutlined />, roles: ['owner', 'cashier', 'kitchen'] },
+    { key: 'kot', path: '/kot', label: 'Kitchen KOT', icon: <SnippetsOutlined />, roles: ['owner', 'cashier', 'kitchen'] },
     { key: 'orders', path: '/orders', label: 'Order History', icon: <FileTextOutlined />, roles: ['owner', 'cashier'] },
     { key: 'menu', path: '/products', label: 'Products', icon: <AppstoreOutlined />, roles: ['owner'] },
     { key: 'reports', path: '/reports', label: 'Sales Reports', icon: <BarChartOutlined />, roles: ['owner'] },

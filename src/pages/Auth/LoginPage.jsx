@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Alert, Button, Form, Input } from 'antd';
-import { CrownOutlined, FireOutlined, KeyOutlined, LockOutlined, ShopOutlined, UserOutlined } from '@ant-design/icons';
+import { CrownOutlined, KeyOutlined, LockOutlined, ShopOutlined, SnippetsOutlined, UserOutlined } from '@ant-design/icons';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 const QUICK_ROLES = [
   { key: 'owner', label: 'Owner', username: 'admin', password: 'admin123', pin: '1234', icon: <CrownOutlined /> },
   { key: 'cashier', label: 'Cashier', username: 'cashier', password: 'cashier123', pin: '1111', icon: <ShopOutlined /> },
-  { key: 'kitchen', label: 'Kitchen', username: 'kitchen', password: 'kitchen123', pin: '2222', icon: <FireOutlined /> },
+  { key: 'kitchen', label: 'Kitchen', username: 'kitchen', password: 'kitchen123', pin: '2222', icon: <SnippetsOutlined /> },
 ];
 
 /** Theme-adaptive split curved Sign In screen inspired by modern food POS cards. */
