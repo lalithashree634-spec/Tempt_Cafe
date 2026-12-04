@@ -1,101 +1,142 @@
 import React from 'react';
-import { Card, Col, Progress, Row, Space, Typography } from 'antd';
+import { Card, Col, Progress, Row, Space, Tag, Typography } from 'antd';
 import { formatCurrency } from '../../../js/utils/billing.js';
-/** Payment tally, financial breakdown, sales channels, and hourly sales bars. */
-export const SalesOverviewTab = ({ report, currencySymbol, maxHourlyTotal, }) => {
-    const payShare = (amount) => report.totalCollected > 0 ? Math.round((amount / report.totalCollected) * 100) : 0;
-    return (<Row gutter={[14, 14]}>
+
+/** Clear, owner-friendly sales summary: payments, order channels, bill math, and top items. */
+export const SalesOverviewTab = ({ report, currencySymbol }) => {
+  const payShare = (amount) =>
+    report.totalCollected > 0 ? Math.round((amount / report.totalCollected) * 100) : 0;
+
+  const topItems = (report.itemRows || []).slice(0, 6);
+
+  return (
+    <Row gutter={[14, 14]}>
       <Col xs={24} md={12}>
-        <Card title="Payment Collection Tally" size="small">
+        <Card title="How Customers Paid" size="small">
           <Space direction="vertical" className="w-full" size={12}>
             <div>
               <div className="report-tally-row">
-                <span>Cash in Drawer</span>
+                <span>Cash ({payShare(report.cashTotal)}%)</span>
                 <strong>{formatCurrency(report.cashTotal, currencySymbol)}</strong>
               </div>
-              <Progress percent={payShare(report.cashTotal)} size="small" strokeColor="var(--accent)" trailColor="var(--bg-hover)"/>
+              <Progress
+                percent={payShare(report.cashTotal)}
+                showInfo={false}
+                size="small"
+                strokeColor="var(--accent)"
+                trailColor="var(--bg-hover)"
+              />
             </div>
             <div>
               <div className="report-tally-row">
-                <span>UPI / QR</span>
+                <span>UPI / QR ({payShare(report.upiTotal)}%)</span>
                 <strong>{formatCurrency(report.upiTotal, currencySymbol)}</strong>
               </div>
-              <Progress percent={payShare(report.upiTotal)} size="small" strokeColor="var(--text-secondary)" trailColor="var(--bg-hover)"/>
+              <Progress
+                percent={payShare(report.upiTotal)}
+                showInfo={false}
+                size="small"
+                strokeColor="var(--text-secondary)"
+                trailColor="var(--bg-hover)"
+              />
             </div>
             <div>
               <div className="report-tally-row">
-                <span>Card</span>
+                <span>Card ({payShare(report.cardTotal)}%)</span>
                 <strong>{formatCurrency(report.cardTotal, currencySymbol)}</strong>
               </div>
-              <Progress percent={payShare(report.cardTotal)} size="small" strokeColor="var(--text-muted)" trailColor="var(--bg-hover)"/>
+              <Progress
+                percent={payShare(report.cardTotal)}
+                showInfo={false}
+                size="small"
+                strokeColor="var(--text-muted)"
+                trailColor="var(--bg-hover)"
+              />
             </div>
           </Space>
         </Card>
       </Col>
 
       <Col xs={24} md={12}>
-        <Card title="Financial Summary & Channels" size="small">
+        <Card title="Bill Summary" size="small">
           <div className="report-fin-list">
             <div className="report-fin-row">
-              <span>Gross Item Sales</span>
+              <span>Items Total</span>
               <span>{formatCurrency(report.grossSubtotal, currencySymbol)}</span>
             </div>
             <div className="report-fin-row report-fin-row--sec">
-              <span>Less: Discounts</span>
+              <span>Discounts Given</span>
               <span>−{formatCurrency(report.totalDiscount, currencySymbol)}</span>
             </div>
-            <div className="report-fin-row">
-              <span>Net Taxable Sales</span>
-              <strong>{formatCurrency(report.netTaxable, currencySymbol)}</strong>
-            </div>
             <div className="report-fin-row report-fin-row--sec">
-              <span>Add: CGST + SGST</span>
+              <span>GST Tax</span>
               <span>+{formatCurrency(report.totalTax, currencySymbol)}</span>
             </div>
-            <div className="report-fin-row report-fin-row--muted">
-              <span>Round Off</span>
-              <span>{report.totalRoundOff.toFixed(2)}</span>
-            </div>
             <div className="report-fin-total">
-              <span>Total Collected</span>
+              <span>Total Received</span>
               <span>{formatCurrency(report.totalCollected, currencySymbol)}</span>
             </div>
-            {report.voidedCount > 0 && (<div className="report-fin-row report-fin-row--muted kpi-sub">
-                <span>Voided Bills ({report.voidedCount})</span>
+            {report.voidedCount > 0 && (
+              <div className="report-fin-row report-fin-row--muted kpi-sub">
+                <span>Cancelled / Void Bills ({report.voidedCount})</span>
                 <span>{formatCurrency(report.voidedTotal, currencySymbol)}</span>
-              </div>)}
+              </div>
+            )}
 
             <div className="report-channels">
-              {['dine-in', 'takeaway', 'delivery'].map((type) => (<div key={type} className="report-channel-box">
+              {[
+                { key: 'dine-in', label: 'Dine-In' },
+                { key: 'takeaway', label: 'Takeaway' },
+                { key: 'delivery', label: 'Delivery' },
+              ].map((ch) => (
+                <div key={ch.key} className="report-channel-box">
                   <div className="report-channel-box__label">
-                    {type} ({report.orderTypeBreakdown[type].count})
+                    {ch.label} ({report.orderTypeBreakdown[ch.key].count})
                   </div>
                   <div className="report-channel-box__val">
-                    {formatCurrency(report.orderTypeBreakdown[type].total, currencySymbol)}
+                    {formatCurrency(report.orderTypeBreakdown[ch.key].total, currencySymbol)}
                   </div>
-                </div>))}
+                </div>
+              ))}
             </div>
           </div>
         </Card>
       </Col>
 
       <Col xs={24}>
-        <Card title="Hourly Sales Trend" size="small">
-          {report.hourlyBuckets.length === 0 ? (<Typography.Text type="secondary" className="owner-gate__desc">
-              No completed bills in this range.
-            </Typography.Text>) : (<div className="report-hourly-list">
-              {report.hourlyBuckets.map((h) => {
-                const widthPct = Math.max(4, Math.round((h.total / maxHourlyTotal) * 100));
-                return (<div key={h.hour} className="report-hourly-row">
-                    <span className="report-hourly-row__label">{h.label}</span>
-                    <Progress percent={widthPct} showInfo={false} size="small" strokeColor="var(--accent)" trailColor="var(--bg-elevated)" className="report-hourly-progress"/>
-                    <span className="report-hourly-row__val">
-                      {formatCurrency(h.total, currencySymbol)} ({h.bills})
+        <Card title="Top Selling Dishes" size="small">
+          {topItems.length === 0 ? (
+            <Typography.Text type="secondary" className="owner-gate__desc">
+              No completed bills yet in this date range.
+            </Typography.Text>
+          ) : (
+            <div className="report-hourly-list">
+              {topItems.map((item, idx) => {
+                const maxRev = topItems[0]?.grossRevenue || 1;
+                const widthPct = Math.max(6, Math.round(((item.grossRevenue || 0) / maxRev) * 100));
+                return (
+                  <div key={item.key} className="report-hourly-row">
+                    <span className="report-hourly-row__label">
+                      #{idx + 1} {item.name}
                     </span>
-                  </div>);
-            })}
-            </div>)}
+                    <Progress
+                      percent={widthPct}
+                      showInfo={false}
+                      size="small"
+                      strokeColor="var(--accent)"
+                      trailColor="var(--bg-elevated)"
+                      className="report-hourly-progress"
+                    />
+                    <span className="report-hourly-row__val">
+                      <Tag>{item.qty} sold</Tag> {formatCurrency(item.grossRevenue || 0, currencySymbol)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </Card>
       </Col>
-    </Row>);
+    </Row>
+  );
 };

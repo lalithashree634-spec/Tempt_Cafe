@@ -84,29 +84,13 @@ export const ReportsPage = () => {
           <div className="master-meta">{rec.category}</div>
         </div>),
         },
-        { title: 'Qty', dataIndex: 'qty', key: 'qty', align: 'right', sorter: (a, b) => a.qty - b.qty },
+        { title: 'Qty Sold', dataIndex: 'qty', key: 'qty', align: 'right', sorter: (a, b) => a.qty - b.qty },
         {
-            title: 'Revenue',
+            title: 'Total Sales',
             dataIndex: 'grossRevenue',
             key: 'grossRevenue',
             align: 'right',
             sorter: (a, b) => a.grossRevenue - b.grossRevenue,
-            render: (v) => <strong>{formatCurrency(v, sym)}</strong>,
-        },
-        {
-            title: 'Est. Cost',
-            dataIndex: 'estCost',
-            key: 'estCost',
-            align: 'right',
-            responsive: ['sm'],
-            render: (v) => <span className="master-meta">{formatCurrency(v, sym)}</span>,
-        },
-        {
-            title: 'Est. Profit',
-            dataIndex: 'estProfit',
-            key: 'estProfit',
-            align: 'right',
-            sorter: (a, b) => a.estProfit - b.estProfit,
             render: (v) => <strong>{formatCurrency(v, sym)}</strong>,
         },
     ];
@@ -239,20 +223,20 @@ export const ReportsPage = () => {
         <Tabs items={[
             {
                 key: 'overview',
-                label: 'Overview & Tally',
-                children: (<SalesOverviewTab report={report} currencySymbol={sym} maxHourlyTotal={maxHourlyTotal}/>),
+                label: 'Summary',
+                children: (<SalesOverviewTab report={report} currencySymbol={sym}/>),
             },
             {
                 key: 'items',
-                label: 'Category & Item Sales',
+                label: 'Items & Categories',
                 children: (<Row gutter={[14, 14]}>
                   <Col xs={24} lg={10}>
-                    <Card title="Category-Wise Revenue" size="small">
+                    <Card title="Sales by Category" size="small">
                       <Table rowKey="category" columns={categoryColumns} dataSource={report.categoryRows} pagination={false} scroll={{ x: 'max-content' }} size="small"/>
                     </Card>
                   </Col>
                   <Col xs={24} lg={14}>
-                    <Card title="Item-Wise Sales & Profit" size="small" extra={<Input size="small" prefix={<SearchOutlined />} placeholder="Search item..." allowClear value={itemSearch} onChange={(e) => setItemSearch(e.target.value)} className="report-item-search"/>}>
+                    <Card title="Sales by Dish" size="small" extra={<Input size="small" prefix={<SearchOutlined />} placeholder="Search dish..." allowClear value={itemSearch} onChange={(e) => setItemSearch(e.target.value)} className="report-item-search"/>}>
                       <Table rowKey="key" columns={itemColumns} dataSource={filteredItems} pagination={{ pageSize: 10, showSizeChanger: false }} scroll={{ x: 'max-content' }} size="small"/>
                     </Card>
                   </Col>
@@ -260,13 +244,13 @@ export const ReportsPage = () => {
             },
             {
                 key: 'ledger',
-                label: 'Daily Ledger & GST',
+                label: 'Daily & GST',
                 children: (<Space direction="vertical" className="w-full" size={14}>
-                  <Card title="Day-by-Day Closing Ledger" size="small">
+                  <Card title="Day-by-Day Sales" size="small">
                     <Table rowKey="date" columns={dailyColumns} dataSource={report.dailyRows} pagination={{ pageSize: 10, showSizeChanger: false }} scroll={{ x: 640 }} size="small"/>
                   </Card>
 
-                  <Card title="GST Tax Slab Summary (CGST / SGST)" size="small">
+                  <Card title="GST Tax Summary" size="small">
                     <Table rowKey="rate" columns={gstColumns} dataSource={report.gstRows} pagination={false} scroll={{ x: 'max-content' }} size="small"/>
                   </Card>
                 </Space>),
