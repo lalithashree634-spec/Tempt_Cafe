@@ -1,114 +1,88 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  AppstoreOutlined,
-  ArrowRightOutlined,
-  BarChartOutlined,
-  CheckOutlined,
-  DatabaseOutlined,
-  SafetyCertificateOutlined,
-  ShopOutlined,
-  SnippetsOutlined,
-  TeamOutlined,
-  ThunderboltOutlined,
-} from '@ant-design/icons';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRightOutlined } from '@ant-design/icons';
 import '../../styles/landing.scss';
 
 const SECTORS = [
-  'Cafe & Restaurant',
-  'Bakery & Sweets',
-  'Maligai / Grocery',
-  'Electrical & Hardware',
-  'Departmental Store',
-];
-
-const HERO_METRICS = [
-  { value: '5+ Sectors', label: 'Cafe, Bakery, Grocery, Electrical & Retail' },
-  { value: '< 2 sec', label: 'Fast Counter Bill & Thermal Print' },
-  { value: '100% Local', label: 'Offline-Ready SQLite Database' },
-  { value: 'Role Safe', label: 'Owner, Cashier & Kitchen Access' },
-];
-
-const INDUSTRIES = [
   {
-    tag: 'Food & Beverage',
-    title: 'Cafe & Restaurant',
-    desc: 'Dine-in table tracking, instant Kitchen KOT tickets, recall-to-bill workflow, and split Cash/UPI payments.',
-    points: ['Table # & Dine-in / Takeaway', 'Live KOT display & recall', '58mm & 80mm thermal bills'],
+    code: '01',
+    name: 'Cafe & Restaurant',
+    tagline: 'Table billing, live Kitchen KOT & split Cash/UPI.',
+    modules: ['Dine-In / Table #', 'Kitchen KOT & Recall', '58mm / 80mm Receipt', 'Veg / Non-Veg Filter'],
+    metric: 'KOT + Counter',
   },
   {
-    tag: 'Fresh Counter',
-    title: 'Bakery & Sweets',
-    desc: 'Quick item grid with images, veg/eggless tags, held orders for rush hours, and fast counter checkout.',
-    points: ['Visual category & dish cards', 'Hold & recall customer queues', 'Daily top-selling item stats'],
+    code: '02',
+    name: 'Bakery & Sweets',
+    tagline: 'Fast rush-hour counter checkout with held bill queues.',
+    modules: ['Visual Item Grid', 'Hold & Recall Bills', 'Daily Top Sellers', 'Quick Discount'],
+    metric: 'Rush-Hour Ready',
   },
   {
-    tag: 'Daily Essentials',
-    title: 'Maligai & Departmental',
-    desc: 'High-speed counter billing, stock quantity tracking, low-stock alerts, and clear GST tax summaries.',
-    points: ['SKU / item code search', 'Real-time stock count & alerts', 'Cash, UPI & Card split'],
+    code: '03',
+    name: 'Maligai & Grocery',
+    tagline: 'High-speed item lookup, stock tracking & GST summary.',
+    modules: ['Item Code Search', 'Stock Qty & Alerts', 'Cash / UPI / Card Split', 'Day-by-Day Sales'],
+    metric: 'Stock + GST',
   },
   {
-    tag: 'Trade & Hardware',
-    title: 'Electrical & Hardware',
-    desc: 'Manage large product catalogs, cost vs selling margin, HSN codes, and GST-ready customer invoices.',
-    points: ['Cost & margin visibility', 'HSN code & GST breakdown', 'One-click CSV & JSON backup'],
+    code: '04',
+    name: 'Electrical & Hardware',
+    tagline: 'Large SKU catalog, cost margin view & HSN invoicing.',
+    modules: ['Cost & Margin %', 'HSN Code & Tax', 'Bulk CSV Export', 'JSON Backup & Restore'],
+    metric: 'Margin + HSN',
+  },
+  {
+    code: '05',
+    name: 'Departmental Store',
+    tagline: 'Multi-outlet workspace with role-safe staff & PIN login.',
+    modules: ['Multi-Company Switch', 'Owner & Cashier Roles', '4-Digit Quick PIN', 'SQLite Local Engine'],
+    metric: 'Multi-Counter',
   },
 ];
 
-const FEATURES = [
+const SPECS = [
   {
-    icon: <ThunderboltOutlined />,
-    title: 'Zero-Lag Counter POS',
-    desc: 'Keyboard shortcuts (F2 search), quantity steppers, item notes, discounts, and cash change calculator.',
+    no: '01',
+    title: 'Multi-Company Switcher',
+    tag: 'WORKSPACE',
+    detail: 'Sign in once with your username & password, see every shop you run, and click straight into billing.',
   },
   {
-    icon: <ShopOutlined />,
-    title: 'Multi-Company Workspace',
-    desc: 'Log in once to view all your shops, add new outlets anytime, and jump straight into any billing screen.',
+    no: '02',
+    title: 'Sub-2-Second Counter Billing',
+    tag: 'SPEED',
+    detail: 'Keyboard search (F2), instant quantity steppers, item notes, discounts, and cash change calculator.',
   },
   {
-    icon: <SnippetsOutlined />,
-    title: 'Kitchen KOT & Recall',
-    desc: 'Send orders to kitchen, track pending/preparing status live, and recall unpaid KOTs into the bill.',
+    no: '03',
+    title: 'Kitchen KOT & Unpaid Recall',
+    tag: 'KITCHEN',
+    detail: 'Send orders to the kitchen display, track live status, and recall any unpaid KOT back to the bill.',
   },
   {
-    icon: <AppstoreOutlined />,
-    title: 'Smart Catalog & Stock',
-    desc: 'Organize categories, upload item photos, track stock left, and bulk-update or export products.',
+    no: '04',
+    title: 'Offline-First SQLite Storage',
+    tag: 'RELIABILITY',
+    detail: 'Zero internet dependency at the counter with local SQLite persistence and 1-click JSON backup.',
   },
   {
-    icon: <BarChartOutlined />,
-    title: 'Plain-English Reports',
-    desc: 'See Total Sales, Cash in Drawer, UPI + Card split, Top Selling Dishes, and Day-by-Day GST totals.',
+    no: '05',
+    title: 'Plain-English Owner Reports',
+    tag: 'CLARITY',
+    detail: 'Cash in drawer, UPI + Card totals, top-selling items, and GST summaries without accounting jargon.',
   },
   {
-    icon: <SafetyCertificateOutlined />,
-    title: 'Staff Roles & Quick PIN',
-    desc: 'Separate Owner, Cashier, and Kitchen logins with password or 4-digit PIN for safe counter control.',
-  },
-];
-
-const STEPS = [
-  {
-    num: '01',
-    title: 'Sign In Securely',
-    desc: 'Enter your username and password (or 4-digit staff PIN) from the Sign In screen.',
-  },
-  {
-    num: '02',
-    title: 'Choose Your Company',
-    desc: 'See every shop linked to your account in one clean grid — or add a new shop in seconds.',
-  },
-  {
-    num: '03',
-    title: 'Open Billing Instantly',
-    desc: 'Click any company card to land directly on its POS counter, ready to bill and print.',
+    no: '06',
+    title: 'Role-Safe Staff Access',
+    tag: 'SECURITY',
+    detail: 'Separate Owner, Cashier, and Kitchen permissions with full password or quick 4-digit staff PIN.',
   },
 ];
 
-/** Minimal & Clean Light Monochrome Landing Page (no mockup boxes). */
+/** Unique Swiss-grid monochrome Landing Page (Light Grey, Grey, Light Black, Black). */
 export const LandingPage = ({ onSignIn }) => {
   const rootRef = useRef(null);
+  const [activeSectorIdx, setActiveSectorIdx] = useState(0);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -127,185 +101,157 @@ export const LandingPage = ({ onSignIn }) => {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
     );
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
+  const currentSector = SECTORS[activeSectorIdx];
+
   return (
-    <div ref={rootRef} className="mono-shell">
-      <header className="mono-nav-wrap">
-        <div className="mono-nav">
-          <div className="mono-brand">
-            <img src="./logo.png" alt="TemptPOS" className="mono-brand__logo" />
-            <div>
-              <div className="mono-brand__name">TemptPOS</div>
-              <div className="mono-brand__tag">Universal Billing Suite</div>
-            </div>
+    <div ref={rootRef} className="swiss-page">
+      {/* Minimal Architectural Top Bar */}
+      <header className="swiss-topbar">
+        <div className="swiss-topbar__inner">
+          <div className="swiss-brand">
+            <img src="./logo.png" alt="TemptPOS" className="swiss-brand__logo" />
+            <span className="swiss-brand__name">TEMPTPOS</span>
+            <span className="swiss-brand__ver">SYS // V2</span>
           </div>
 
-          <nav className="mono-nav__links" aria-label="Landing sections">
-            <a href="#industries">Industries</a>
-            <a href="#features">Features</a>
-            <a href="#how-it-works">How It Works</a>
-          </nav>
-
-          <button type="button" className="mono-btn-primary" onClick={onSignIn}>
-            Sign In <ArrowRightOutlined />
-          </button>
+          <div className="swiss-topbar__right">
+            <span className="swiss-status">
+              <span className="swiss-status__dot" aria-hidden="true" />
+              SQLITE READY
+            </span>
+            <button type="button" className="swiss-btn-dark" onClick={onSignIn}>
+              Sign In <ArrowRightOutlined />
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="landing-main">
-        {/* Minimal Centered Hero */}
-        <section className="landing-hero-center">
-          <span className="landing-pill hero-anim hero-anim--1">
-            <span className="landing-pill__dot" aria-hidden="true" />
-            Multi-Shop POS · Safe &amp; Fast Billing
-          </span>
-          <h1 className="landing-title hero-anim hero-anim--2">
-            One Billing System.<br />
-            <span>Every Shop You Run.</span>
+      <main className="swiss-main">
+        {/* Hero Band — Hairline Grid */}
+        <section className="swiss-hero">
+          <div className="swiss-hero__meta hero-anim hero-anim--1">
+            <span>00 / MULTI-SHOP BILLING ARCHITECTURE</span>
+            <span>CAFE · BAKERY · GROCERY · ELECTRICAL · RETAIL</span>
+          </div>
+
+          <h1 className="swiss-hero__title hero-anim hero-anim--2">
+            Built for every counter.<br />
+            <span>Zero clutter. Pure speed.</span>
           </h1>
-          <p className="landing-sub hero-anim hero-anim--3">
-            Built for Cafes, Bakeries, Maligai Stores, Electricals, and Departmental Counters.
-            Sign in once, choose your company, and start billing in seconds.
-          </p>
 
-          <div className="landing-actions hero-anim hero-anim--4">
-            <button type="button" className="mono-btn-primary" onClick={onSignIn}>
-              Sign In to Your Shops <ArrowRightOutlined />
-            </button>
-            <a href="#features" className="mono-btn-ghost">
-              Explore Features
-            </a>
-          </div>
-
-          <div className="landing-sectors hero-anim hero-anim--4" aria-label="Supported shop types">
-            {SECTORS.map((sector) => (
-              <span key={sector} className="landing-sector-chip">
-                {sector}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* Metrics Strip */}
-        <section data-reveal className="landing-metrics reveal-up" aria-label="Platform highlights">
-          {HERO_METRICS.map((m) => (
-            <div key={m.value} className="landing-metric">
-              <div className="landing-metric__val">{m.value}</div>
-              <div className="landing-metric__lbl">{m.label}</div>
+          <div className="swiss-hero__bottom hero-anim hero-anim--3">
+            <p className="swiss-hero__desc">
+              Sign in with your account to view all your companies in one workspace,
+              click any outlet, and start billing immediately.
+            </p>
+            <div className="swiss-hero__actions">
+              <button type="button" className="swiss-btn-dark swiss-btn-dark--lg" onClick={onSignIn}>
+                Enter Workspace <ArrowRightOutlined />
+              </button>
+              <a href="#sectors" className="swiss-btn-outline">
+                Explore Modules
+              </a>
             </div>
-          ))}
+          </div>
         </section>
 
-        {/* Industries */}
-        <section id="industries" className="landing-section">
-          <div data-reveal className="landing-section__head reveal-up">
-            <span className="landing-section__eyebrow">Built For Every Counter</span>
-            <h2 className="landing-section__title">Tailored workflows for any retail or food business</h2>
-            <p className="landing-section__sub">
-              Whether you manage kitchen KOTs or hardware stock, the same clean counter adapts to your shop.
-            </p>
+        {/* Interactive Sector Specification Matrix */}
+        <section id="sectors" data-reveal className="swiss-matrix reveal-up">
+          <div className="swiss-matrix__head">
+            <span>01 / SELECT BUSINESS TYPE</span>
+            <span>{currentSector.metric.toUpperCase()}</span>
           </div>
 
-          <div className="landing-industries">
-            {INDUSTRIES.map((ind, idx) => (
-              <article
-                key={ind.title}
-                data-reveal
-                className="industry-card reveal-up"
-                style={{ transitionDelay: `${idx * 70}ms` }}
-              >
-                <span className="industry-card__tag">{ind.tag}</span>
-                <h3 className="industry-card__title">{ind.title}</h3>
-                <p className="industry-card__desc">{ind.desc}</p>
-                <ul className="industry-card__list">
-                  {ind.points.map((pt) => (
-                    <li key={pt}>
-                      <CheckOutlined /> <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
+          <div className="swiss-matrix__tabs" role="tablist" aria-label="Business sectors">
+            {SECTORS.map((sec, idx) => {
+              const active = idx === activeSectorIdx;
+              return (
+                <button
+                  key={sec.code}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveSectorIdx(idx)}
+                  className={`swiss-tab ${active ? 'swiss-tab--active' : ''}`}
+                >
+                  <span className="swiss-tab__code">{sec.code}</span>
+                  <span className="swiss-tab__name">{sec.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div key={currentSector.code} className="swiss-matrix__body">
+            <div className="swiss-matrix__info">
+              <div className="swiss-matrix__code">{currentSector.code}</div>
+              <h2 className="swiss-matrix__title">{currentSector.name}</h2>
+              <p className="swiss-matrix__tagline">{currentSector.tagline}</p>
+            </div>
+
+            <div className="swiss-matrix__specs">
+              {currentSector.modules.map((mod, i) => (
+                <div key={mod} className="swiss-spec-cell">
+                  <span>0{i + 1}</span>
+                  <strong>{mod}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Numbered Capability Ledger */}
+        <section data-reveal className="swiss-ledger reveal-up">
+          <div className="swiss-ledger__head">
+            <span>02 / SYSTEM CAPABILITIES</span>
+            <span>06 CORE MODULES</span>
+          </div>
+
+          <div className="swiss-ledger__rows">
+            {SPECS.map((item) => (
+              <article key={item.no} className="swiss-row">
+                <div className="swiss-row__no">{item.no}</div>
+                <div className="swiss-row__title">{item.title}</div>
+                <div className="swiss-row__detail">{item.detail}</div>
+                <div className="swiss-row__tag">{item.tag}</div>
               </article>
             ))}
           </div>
         </section>
 
-        {/* Features */}
-        <section id="features" className="landing-section">
-          <div data-reveal className="landing-section__head reveal-up">
-            <span className="landing-section__eyebrow">Core Modules</span>
-            <h2 className="landing-section__title">Everything you need from billing to daily closing</h2>
+        {/* Execution Flow Strip */}
+        <section data-reveal className="swiss-flow reveal-up">
+          <div className="swiss-flow__step">
+            <span>STEP 01</span>
+            <strong>Sign In</strong>
+            <p>Username, password, or 4-digit staff PIN.</p>
           </div>
-
-          <div className="landing-features">
-            {FEATURES.map((f, idx) => (
-              <article
-                key={f.title}
-                data-reveal
-                className="landing-card reveal-up"
-                style={{ transitionDelay: `${idx * 60}ms` }}
-              >
-                <span className="landing-card__icon">{f.icon}</span>
-                <h3 className="landing-card__title">{f.title}</h3>
-                <p className="landing-card__desc">{f.desc}</p>
-              </article>
-            ))}
+          <div className="swiss-flow__arrow" aria-hidden="true">→</div>
+          <div className="swiss-flow__step">
+            <span>STEP 02</span>
+            <strong>Pick Company</strong>
+            <p>View all your outlets or add a new shop.</p>
           </div>
-        </section>
-
-        {/* How It Works */}
-        <section id="how-it-works" className="landing-section">
-          <div data-reveal className="landing-section__head reveal-up">
-            <span className="landing-section__eyebrow">Safe &amp; Fast Flow</span>
-            <h2 className="landing-section__title">From sign in to live billing in 3 steps</h2>
+          <div className="swiss-flow__arrow" aria-hidden="true">→</div>
+          <div className="swiss-flow__step">
+            <span>STEP 03</span>
+            <strong>Bill Fast</strong>
+            <p>Instant POS counter, KOT &amp; thermal print.</p>
           </div>
-
-          <div className="landing-steps">
-            {STEPS.map((s, idx) => (
-              <article
-                key={s.num}
-                data-reveal
-                className="step-card reveal-up"
-                style={{ transitionDelay: `${idx * 80}ms` }}
-              >
-                <div className="step-card__num">{s.num}</div>
-                <h3 className="step-card__title">{s.title}</h3>
-                <p className="step-card__desc">{s.desc}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Light-Black / Black Contrast CTA Banner */}
-        <section data-reveal className="landing-cta reveal-up">
-          <div>
-            <div className="landing-cta__eyebrow">Ready to Bill</div>
-            <h2 className="landing-cta__title">Open your shop workspace now</h2>
-            <p className="landing-cta__sub">
-              Sign in with your username &amp; password to view your companies and start billing immediately.
-            </p>
-          </div>
-          <button type="button" className="landing-cta__btn" onClick={onSignIn}>
+          <button type="button" className="swiss-flow__cta" onClick={onSignIn}>
             Sign In Now <ArrowRightOutlined />
           </button>
         </section>
       </main>
 
-      <footer className="mono-footer">
-        <div className="mono-footer__left">
-          <strong>TemptPOS</strong>
-          <span>·</span>
-          <span>Multi-Shop Billing &amp; Management</span>
-        </div>
-        <div className="mono-footer__right">
-          <span><DatabaseOutlined /> SQLite Engine</span>
-          <span>·</span>
-          <span><TeamOutlined /> Role-Based Access</span>
-        </div>
+      <footer className="swiss-footer">
+        <span>TEMPTPOS · MONOCHROME BILLING SYSTEM</span>
+        <span>LOCAL SQLITE · SAFE &amp; FAST</span>
       </footer>
     </div>
   );
