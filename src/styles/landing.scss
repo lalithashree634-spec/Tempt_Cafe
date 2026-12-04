@@ -606,28 +606,28 @@
   }
 
   &--dark {
-    background: #1d1d1f;
-    color: #f5f5f7;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    background: #32CD32;
+    color: #09090b;
+    box-shadow: 0 8px 20px rgba(50, 205, 50, 0.25);
 
     &:hover {
-      background: #32CD32;
+      background: #28b828;
       color: #09090b;
       transform: scale(1.03);
-      box-shadow: 0 12px 26px rgba(50, 205, 50, 0.28);
+      box-shadow: 0 12px 26px rgba(50, 205, 50, 0.35);
     }
   }
 
   &--white {
-    background: #f5f5f7;
-    color: #1d1d1f;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    background: #32CD32;
+    color: #09090b;
+    box-shadow: 0 8px 20px rgba(50, 205, 50, 0.26);
 
     &:hover {
-      background: #32CD32;
+      background: #42dc42;
       color: #09090b;
       transform: scale(1.03);
-      box-shadow: 0 12px 26px rgba(50, 205, 50, 0.3);
+      box-shadow: 0 12px 26px rgba(50, 205, 50, 0.36);
     }
   }
 }
@@ -820,9 +820,9 @@
     color: #f5f5f7;
 
     .ap-tile__emblem {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f5f5f7;
+      background: rgba(50, 205, 50, 0.12);
+      border: 1px solid rgba(50, 205, 50, 0.3);
+      color: #32CD32;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 

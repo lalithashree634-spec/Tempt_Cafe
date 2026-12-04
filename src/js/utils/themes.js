@@ -1,5 +1,18 @@
 export const THEME_PRESETS = [
     {
+        id: 'lime-mono',
+        name: 'Lime Mono',
+        subtitle: 'Apple Grey & #32CD32',
+        config: {
+            presetId: 'lime-mono',
+            mode: 'light',
+            primaryColor: '#32CD32',
+            bgBase: '#f5f5f7',
+            bgSurface: '#ffffff',
+            textPrimary: '#111113',
+        },
+    },
+    {
         id: 'classic-light',
         name: 'Classic Mono',
         subtitle: 'Crisp White & Black',
@@ -92,7 +105,7 @@ function mixHex(hexA, hexB, weightB) {
 export function getContrastText(bgHex) {
     const [r, g, b] = parseHex(bgHex);
     const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-    return yiq >= 145 ? '#111113' : '#ffffff';
+    return yiq >= 135 ? '#111113' : '#ffffff';
 }
 export function resolveThemeConfig(theme) {
     if (theme?.presetId && theme.presetId !== 'custom') {

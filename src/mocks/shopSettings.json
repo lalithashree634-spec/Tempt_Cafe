@@ -15,10 +15,10 @@
   "autoKotOnPay": false,
   "kotSoundEnabled": true,
   "theme": {
-    "presetId": "classic-light",
+    "presetId": "lime-mono",
     "mode": "light",
-    "primaryColor": "#18181b",
-    "bgBase": "#e8ebef",
+    "primaryColor": "#32CD32",
+    "bgBase": "#f5f5f7",
     "bgSurface": "#ffffff",
     "textPrimary": "#111113"
   }
