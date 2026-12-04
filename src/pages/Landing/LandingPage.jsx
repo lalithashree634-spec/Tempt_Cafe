@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RightOutlined } from '@ant-design/icons';
+import {
+  DesktopOutlined,
+  MobileOutlined,
+  PlusOutlined,
+  RightOutlined,
+  SyncOutlined,
+} from '@ant-design/icons';
 import '../../styles/landing.scss';
 
 const PROMO_TILES = [
@@ -37,10 +43,77 @@ const SECTORS = [
   { name: 'Departmental Store', detail: 'Multi-counter access with staff PINs.' },
 ];
 
+const PLATFORM_MODES = [
+  {
+    id: 'mobile',
+    label: 'Android & iOS',
+    icon: <MobileOutlined />,
+    headline: 'Pocket counter. Full billing power.',
+    summary: 'Take orders tableside or at busy retail aisles on any Android phone, iPhone, or tablet.',
+    specs: [
+      { title: 'Touch-First Grid', desc: 'Large tap targets, instant qty +/-, and swipe cart drawer.' },
+      { title: 'Quick 4-Digit PIN', desc: 'Staff switch shifts in 2 seconds without typing full passwords.' },
+      { title: 'Live KOT Alerts', desc: 'Floor staff and kitchen stay synced on pending & ready tickets.' },
+    ],
+  },
+  {
+    id: 'desktop',
+    label: 'Windows & Mac',
+    icon: <DesktopOutlined />,
+    headline: 'Built for high-volume billing desks.',
+    summary: 'Full keyboard speed for cashiers, large product catalogs, and owner analytics.',
+    specs: [
+      { title: 'F2 Instant Search', desc: 'Find any dish, SKU, or item code without touching the mouse.' },
+      { title: '58mm & 80mm Print', desc: 'Clean thermal receipts with GSTIN, UPI/Cash split, and shop logo.' },
+      { title: 'Owner Dashboard', desc: 'Cash in drawer, UPI + Card totals, and top items at a glance.' },
+    ],
+  },
+  {
+    id: 'sync',
+    label: 'Offline & Online',
+    icon: <SyncOutlined />,
+    headline: 'Zero downtime. Even without Wi-Fi.',
+    summary: 'Powered by a local SQLite engine so billing never freezes when internet drops.',
+    specs: [
+      { title: '100% Local SQLite', desc: 'Every bill, KOT, and stock update saves locally in milliseconds.' },
+      { title: 'Online Multi-Device', desc: 'Connect kitchen displays and counters on your shop network.' },
+      { title: '1-Click JSON Backup', desc: 'Export or restore your entire shop database anytime safely.' },
+    ],
+  },
+];
+
+const STATS = [
+  { value: '< 2s', label: 'Counter checkout & print' },
+  { value: '5+', label: 'Business types supported' },
+  { value: '100%', label: 'Offline SQLite reliability' },
+  { value: '3 Roles', label: 'Owner, Cashier & Kitchen' },
+];
+
+const FAQS = [
+  {
+    q: 'Does TemptPOS work without internet?',
+    a: 'Yes. Billing, KOT, stock, and reports run locally on SQLite so your counter never slows down or stops during an internet outage.',
+  },
+  {
+    q: 'Can I manage multiple shops under one account?',
+    a: 'Yes. As soon as you sign in, you see all your companies on one screen. Click any shop card to open its billing counter immediately.',
+  },
+  {
+    q: 'Which devices and printers are supported?',
+    a: 'TemptPOS works across Android, iOS, tablets, and Windows/Mac desktops, with built-in 58mm and 80mm thermal receipt layouts.',
+  },
+  {
+    q: 'Is staff access separated for safety?',
+    a: 'Yes. Owners get full reports, products, and settings; Cashiers get fast billing & order history; Kitchen staff see only live KOT tickets.',
+  },
+];
+
 /** Apple.com-inspired alternating Light & Dark Monochrome Landing Page. */
 export const LandingPage = ({ onSignIn }) => {
   const rootRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [activePlatform, setActivePlatform] = useState('mobile');
+  const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -71,11 +144,13 @@ export const LandingPage = ({ onSignIn }) => {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
     );
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
+
+  const currentPlatform = PLATFORM_MODES.find((m) => m.id === activePlatform) || PLATFORM_MODES[0];
 
   return (
     <div ref={rootRef} className="ap-page">
@@ -89,8 +164,9 @@ export const LandingPage = ({ onSignIn }) => {
 
           <nav className="ap-nav__links" aria-label="Primary">
             <a href="#shops">Shops</a>
-            <a href="#capabilities">Devices &amp; Sync</a>
-            <a href="#flow">How it works</a>
+            <a href="#platforms">Devices &amp; Sync</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#faq">FAQ</a>
           </nav>
 
           <button type="button" className="ap-nav__signin" onClick={onSignIn}>
@@ -127,10 +203,27 @@ export const LandingPage = ({ onSignIn }) => {
             <button type="button" className="ap-pill-btn ap-pill-btn--dark ap-pill-btn--shine" onClick={onSignIn}>
               Sign In to Your Shops
             </button>
-            <a href="#capabilities" className="ap-link-cta">
-              Learn more <RightOutlined />
+            <a href="#platforms" className="ap-link-cta">
+              Explore devices <RightOutlined />
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Band 1B: Key Numbers Strip */}
+      <section className="ap-stats-band">
+        <div className="ap-stats-grid">
+          {STATS.map((st, idx) => (
+            <div
+              key={st.label}
+              data-apple-reveal
+              className="ap-stat-item ap-reveal"
+              style={{ transitionDelay: `${idx * 70}ms` }}
+            >
+              <div className="ap-stat-item__val">{st.value}</div>
+              <div className="ap-stat-item__lbl">{st.label}</div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -162,6 +255,50 @@ export const LandingPage = ({ onSignIn }) => {
           <button type="button" className="ap-pill-btn ap-pill-btn--white ap-pill-btn--shine" onClick={onSignIn}>
             Open Your Workspace
           </button>
+        </div>
+      </section>
+
+      {/* Band 2B: Interactive Devices & Offline/Online Switcher */}
+      <section id="platforms" className="ap-band ap-band--light-clean ap-platform-band">
+        <div data-apple-reveal className="ap-platform-band__head ap-reveal">
+          <h2 className="ap-display ap-display--dark">One app. Every screen.</h2>
+          <p className="ap-lead ap-lead--grey">
+            Switch between Mobile, Desktop, and Offline/Online architecture to see how TemptPOS runs anywhere.
+          </p>
+
+          <div className="ap-seg" role="tablist" aria-label="Supported platforms">
+            {PLATFORM_MODES.map((m) => {
+              const active = m.id === activePlatform;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActivePlatform(m.id)}
+                  className={`ap-seg__btn ${active ? 'ap-seg__btn--active' : ''}`}
+                >
+                  {m.icon}
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div key={currentPlatform.id} className="ap-platform-panel">
+          <div className="ap-platform-panel__intro">
+            <h3>{currentPlatform.headline}</h3>
+            <p>{currentPlatform.summary}</p>
+          </div>
+          <div className="ap-platform-panel__grid">
+            {currentPlatform.specs.map((sp) => (
+              <div key={sp.title} className="ap-platform-card">
+                <h4>{sp.title}</h4>
+                <p>{sp.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -211,6 +348,36 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
       </section>
 
+      {/* Band 4B: Smooth Accordion FAQ */}
+      <section id="faq" className="ap-faq-band">
+        <div data-apple-reveal className="ap-faq-band__inner ap-reveal">
+          <h2 className="ap-faq-band__title">Quick answers.</h2>
+          <div className="ap-faq-list">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className={`ap-faq-item ${isOpen ? 'ap-faq-item--open' : ''}`}>
+                  <button
+                    type="button"
+                    className="ap-faq-q"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <PlusOutlined className="ap-faq-icon" />
+                  </button>
+                  <div className="ap-faq-a-wrap">
+                    <div className="ap-faq-a-inner">
+                      <p>{item.a}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Band 5: Full-Bleed Dark Monochrome CTA Section */}
       <section className="ap-cta-band">
         <div className="ap-cta-band__glow" aria-hidden="true" />
@@ -250,8 +417,8 @@ export const LandingPage = ({ onSignIn }) => {
               <h4>Platform</h4>
               <a href="#top">Overview</a>
               <a href="#shops">Supported Shops</a>
-              <a href="#capabilities">Devices &amp; Sync</a>
-              <a href="#flow">How It Works</a>
+              <a href="#platforms">Devices &amp; Sync</a>
+              <a href="#faq">FAQ</a>
             </div>
             <div className="ap-footer__col">
               <h4>Industries</h4>
