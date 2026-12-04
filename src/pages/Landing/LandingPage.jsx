@@ -1,257 +1,196 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRightOutlined } from '@ant-design/icons';
+import React, { useEffect, useRef } from 'react';
+import { RightOutlined } from '@ant-design/icons';
 import '../../styles/landing.scss';
 
+const PROMO_TILES = [
+  {
+    tone: 'light',
+    eyebrow: 'Multi-Company',
+    title: 'All your shops.',
+    sub: 'Sign in once. Pick any outlet and jump straight to its counter.',
+  },
+  {
+    tone: 'dark',
+    eyebrow: 'Kitchen KOT',
+    title: 'Tap. Cook. Recall.',
+    sub: 'Send tickets to the kitchen and recall them into the bill in one tap.',
+  },
+  {
+    tone: 'dark',
+    eyebrow: 'Offline Engine',
+    title: 'SQLite speed.',
+    sub: 'Works at full speed even when the internet drops, with instant backup.',
+  },
+  {
+    tone: 'light',
+    eyebrow: 'Owner Reports',
+    title: 'Crystal clear.',
+    sub: 'Cash in drawer, UPI, card, and top-selling items in plain words.',
+  },
+];
+
 const SECTORS = [
-  {
-    code: '01',
-    name: 'Cafe & Restaurant',
-    tagline: 'Table billing, live Kitchen KOT & split Cash/UPI.',
-    modules: ['Dine-In / Table #', 'Kitchen KOT & Recall', '58mm / 80mm Receipt', 'Veg / Non-Veg Filter'],
-    metric: 'KOT + Counter',
-  },
-  {
-    code: '02',
-    name: 'Bakery & Sweets',
-    tagline: 'Fast rush-hour counter checkout with held bill queues.',
-    modules: ['Visual Item Grid', 'Hold & Recall Bills', 'Daily Top Sellers', 'Quick Discount'],
-    metric: 'Rush-Hour Ready',
-  },
-  {
-    code: '03',
-    name: 'Maligai & Grocery',
-    tagline: 'High-speed item lookup, stock tracking & GST summary.',
-    modules: ['Item Code Search', 'Stock Qty & Alerts', 'Cash / UPI / Card Split', 'Day-by-Day Sales'],
-    metric: 'Stock + GST',
-  },
-  {
-    code: '04',
-    name: 'Electrical & Hardware',
-    tagline: 'Large SKU catalog, cost margin view & HSN invoicing.',
-    modules: ['Cost & Margin %', 'HSN Code & Tax', 'Bulk CSV Export', 'JSON Backup & Restore'],
-    metric: 'Margin + HSN',
-  },
-  {
-    code: '05',
-    name: 'Departmental Store',
-    tagline: 'Multi-outlet workspace with role-safe staff & PIN login.',
-    modules: ['Multi-Company Switch', 'Owner & Cashier Roles', '4-Digit Quick PIN', 'SQLite Local Engine'],
-    metric: 'Multi-Counter',
-  },
+  { name: 'Cafe & Restaurant', detail: 'Dine-in tables, live KOT & split payments.' },
+  { name: 'Bakery & Sweets', detail: 'Fast rush-hour billing & held bill queues.' },
+  { name: 'Maligai & Grocery', detail: 'Stock tracking, item codes & GST summary.' },
+  { name: 'Electrical & Hardware', detail: 'Cost margins, HSN codes & bulk catalog.' },
+  { name: 'Departmental Store', detail: 'Multi-counter access with staff PINs.' },
 ];
 
-const SPECS = [
-  {
-    no: '01',
-    title: 'Multi-Company Switcher',
-    tag: 'WORKSPACE',
-    detail: 'Sign in once with your username & password, see every shop you run, and click straight into billing.',
-  },
-  {
-    no: '02',
-    title: 'Sub-2-Second Counter Billing',
-    tag: 'SPEED',
-    detail: 'Keyboard search (F2), instant quantity steppers, item notes, discounts, and cash change calculator.',
-  },
-  {
-    no: '03',
-    title: 'Kitchen KOT & Unpaid Recall',
-    tag: 'KITCHEN',
-    detail: 'Send orders to the kitchen display, track live status, and recall any unpaid KOT back to the bill.',
-  },
-  {
-    no: '04',
-    title: 'Offline-First SQLite Storage',
-    tag: 'RELIABILITY',
-    detail: 'Zero internet dependency at the counter with local SQLite persistence and 1-click JSON backup.',
-  },
-  {
-    no: '05',
-    title: 'Plain-English Owner Reports',
-    tag: 'CLARITY',
-    detail: 'Cash in drawer, UPI + Card totals, top-selling items, and GST summaries without accounting jargon.',
-  },
-  {
-    no: '06',
-    title: 'Role-Safe Staff Access',
-    tag: 'SECURITY',
-    detail: 'Separate Owner, Cashier, and Kitchen permissions with full password or quick 4-digit staff PIN.',
-  },
-];
-
-/** Unique Swiss-grid monochrome Landing Page (Light Grey, Grey, Light Black, Black). */
+/** Apple.com-inspired alternating Light & Dark Monochrome Landing Page. */
 export const LandingPage = ({ onSignIn }) => {
   const rootRef = useRef(null);
-  const [activeSectorIdx, setActiveSectorIdx] = useState(0);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
-    const targets = root.querySelectorAll('[data-reveal]');
+    const targets = root.querySelectorAll('[data-apple-reveal]');
     if (!('IntersectionObserver' in window)) {
-      targets.forEach((el) => el.classList.add('is-visible'));
+      targets.forEach((el) => el.classList.add('is-in'));
       return undefined;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
+            entry.target.classList.add('is-in');
             observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.14, rootMargin: '0px 0px -30px 0px' }
     );
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
-  const currentSector = SECTORS[activeSectorIdx];
-
   return (
-    <div ref={rootRef} className="swiss-page">
-      {/* Minimal Architectural Top Bar */}
-      <header className="swiss-topbar">
-        <div className="swiss-topbar__inner">
-          <div className="swiss-brand">
-            <img src="./logo.png" alt="TemptPOS" className="swiss-brand__logo" />
-            <span className="swiss-brand__name">TEMPTPOS</span>
-            <span className="swiss-brand__ver">SYS // V2</span>
-          </div>
+    <div ref={rootRef} className="ap-page">
+      {/* Frosted 44px Apple-style Nav */}
+      <header className="ap-nav-wrap">
+        <div className="ap-nav">
+          <a href="#top" className="ap-nav__brand">
+            <img src="./logo.png" alt="TemptPOS" className="ap-nav__logo" />
+            <span>TemptPOS</span>
+          </a>
 
-          <div className="swiss-topbar__right">
-            <span className="swiss-status">
-              <span className="swiss-status__dot" aria-hidden="true" />
-              SQLITE READY
-            </span>
-            <button type="button" className="swiss-btn-dark" onClick={onSignIn}>
-              Sign In <ArrowRightOutlined />
-            </button>
-          </div>
+          <nav className="ap-nav__links" aria-label="Primary">
+            <a href="#shops">Shops</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#flow">How it works</a>
+          </nav>
+
+          <button type="button" className="ap-nav__signin" onClick={onSignIn}>
+            Sign In
+          </button>
         </div>
       </header>
 
-      <main className="swiss-main">
-        {/* Hero Band — Hairline Grid */}
-        <section className="swiss-hero">
-          <div className="swiss-hero__meta hero-anim hero-anim--1">
-            <span>00 / MULTI-SHOP BILLING ARCHITECTURE</span>
-            <span>CAFE · BAKERY · GROCERY · ELECTRICAL · RETAIL</span>
-          </div>
-
-          <h1 className="swiss-hero__title hero-anim hero-anim--2">
-            Built for every counter.<br />
-            <span>Zero clutter. Pure speed.</span>
+      {/* Band 1: Full-Bleed Light Hero */}
+      <section id="top" className="ap-band ap-band--light ap-hero">
+        <div className="ap-hero__inner">
+          <p className="ap-hero__kicker ap-enter ap-enter--1">TemptPOS</p>
+          <h1 className="ap-hero__title ap-enter ap-enter--2">
+            Every counter.<br />
+            One effortless flow.
           </h1>
+          <p className="ap-hero__sub ap-enter ap-enter--3">
+            Fast, reliable billing for cafes, bakeries, grocery, electrical, and departmental stores.
+          </p>
+          <div className="ap-hero__actions ap-enter ap-enter--4">
+            <button type="button" className="ap-pill-btn ap-pill-btn--dark" onClick={onSignIn}>
+              Sign In to Your Shops
+            </button>
+            <a href="#capabilities" className="ap-link-cta">
+              Learn more <RightOutlined />
+            </a>
+          </div>
+        </div>
+      </section>
 
-          <div className="swiss-hero__bottom hero-anim hero-anim--3">
-            <p className="swiss-hero__desc">
-              Sign in with your account to view all your companies in one workspace,
-              click any outlet, and start billing immediately.
-            </p>
-            <div className="swiss-hero__actions">
-              <button type="button" className="swiss-btn-dark swiss-btn-dark--lg" onClick={onSignIn}>
-                Enter Workspace <ArrowRightOutlined />
-              </button>
-              <a href="#sectors" className="swiss-btn-outline">
-                Explore Modules
-              </a>
+      {/* Band 2: Full-Bleed Pure Black Showcase */}
+      <section id="shops" className="ap-band ap-band--black ap-showcase">
+        <div data-apple-reveal className="ap-showcase__head ap-reveal">
+          <h2 className="ap-display ap-display--light">Built for every shop you run.</h2>
+          <p className="ap-lead ap-lead--muted">
+            One login opens all your businesses. Click a shop, and you are already at the counter.
+          </p>
+        </div>
+
+        <div data-apple-reveal className="ap-sector-strip ap-reveal">
+          {SECTORS.map((s) => (
+            <div key={s.name} className="ap-sector-item">
+              <h3>{s.name}</h3>
+              <p>{s.detail}</p>
             </div>
-          </div>
-        </section>
+          ))}
+        </div>
 
-        {/* Interactive Sector Specification Matrix */}
-        <section id="sectors" data-reveal className="swiss-matrix reveal-up">
-          <div className="swiss-matrix__head">
-            <span>01 / SELECT BUSINESS TYPE</span>
-            <span>{currentSector.metric.toUpperCase()}</span>
-          </div>
-
-          <div className="swiss-matrix__tabs" role="tablist" aria-label="Business sectors">
-            {SECTORS.map((sec, idx) => {
-              const active = idx === activeSectorIdx;
-              return (
-                <button
-                  key={sec.code}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveSectorIdx(idx)}
-                  className={`swiss-tab ${active ? 'swiss-tab--active' : ''}`}
-                >
-                  <span className="swiss-tab__code">{sec.code}</span>
-                  <span className="swiss-tab__name">{sec.name}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div key={currentSector.code} className="swiss-matrix__body">
-            <div className="swiss-matrix__info">
-              <div className="swiss-matrix__code">{currentSector.code}</div>
-              <h2 className="swiss-matrix__title">{currentSector.name}</h2>
-              <p className="swiss-matrix__tagline">{currentSector.tagline}</p>
-            </div>
-
-            <div className="swiss-matrix__specs">
-              {currentSector.modules.map((mod, i) => (
-                <div key={mod} className="swiss-spec-cell">
-                  <span>0{i + 1}</span>
-                  <strong>{mod}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Numbered Capability Ledger */}
-        <section data-reveal className="swiss-ledger reveal-up">
-          <div className="swiss-ledger__head">
-            <span>02 / SYSTEM CAPABILITIES</span>
-            <span>06 CORE MODULES</span>
-          </div>
-
-          <div className="swiss-ledger__rows">
-            {SPECS.map((item) => (
-              <article key={item.no} className="swiss-row">
-                <div className="swiss-row__no">{item.no}</div>
-                <div className="swiss-row__title">{item.title}</div>
-                <div className="swiss-row__detail">{item.detail}</div>
-                <div className="swiss-row__tag">{item.tag}</div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Execution Flow Strip */}
-        <section data-reveal className="swiss-flow reveal-up">
-          <div className="swiss-flow__step">
-            <span>STEP 01</span>
-            <strong>Sign In</strong>
-            <p>Username, password, or 4-digit staff PIN.</p>
-          </div>
-          <div className="swiss-flow__arrow" aria-hidden="true">→</div>
-          <div className="swiss-flow__step">
-            <span>STEP 02</span>
-            <strong>Pick Company</strong>
-            <p>View all your outlets or add a new shop.</p>
-          </div>
-          <div className="swiss-flow__arrow" aria-hidden="true">→</div>
-          <div className="swiss-flow__step">
-            <span>STEP 03</span>
-            <strong>Bill Fast</strong>
-            <p>Instant POS counter, KOT &amp; thermal print.</p>
-          </div>
-          <button type="button" className="swiss-flow__cta" onClick={onSignIn}>
-            Sign In Now <ArrowRightOutlined />
+        <div data-apple-reveal className="ap-showcase__cta ap-reveal">
+          <button type="button" className="ap-pill-btn ap-pill-btn--white" onClick={onSignIn}>
+            Open Your Workspace
           </button>
-        </section>
-      </main>
+        </div>
+      </section>
 
-      <footer className="swiss-footer">
-        <span>TEMPTPOS · MONOCHROME BILLING SYSTEM</span>
-        <span>LOCAL SQLITE · SAFE &amp; FAST</span>
+      {/* Band 3: Apple 2-Up Promo Grid */}
+      <section id="capabilities" className="ap-grid-section">
+        <div className="ap-promo-grid">
+          {PROMO_TILES.map((tile, idx) => (
+            <article
+              key={tile.eyebrow}
+              data-apple-reveal
+              className={`ap-tile ap-tile--${tile.tone} ap-reveal`}
+              style={{ transitionDelay: `${(idx % 2) * 90}ms` }}
+            >
+              <span className="ap-tile__eyebrow">{tile.eyebrow}</span>
+              <h3 className="ap-tile__title">{tile.title}</h3>
+              <p className="ap-tile__sub">{tile.sub}</p>
+              <button type="button" className="ap-tile__link" onClick={onSignIn}>
+                Get started <RightOutlined />
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Band 4: Clean 3-Step Flow (Light Grey) */}
+      <section id="flow" className="ap-band ap-band--grey ap-flow-band">
+        <div data-apple-reveal className="ap-flow-band__head ap-reveal">
+          <h2 className="ap-display ap-display--dark">Safe. Fast. Ready in three steps.</h2>
+        </div>
+
+        <div className="ap-steps-row">
+          <div data-apple-reveal className="ap-step ap-reveal">
+            <span className="ap-step__num">1</span>
+            <h3>Sign In</h3>
+            <p>Use your username and password or your 4-digit staff PIN.</p>
+          </div>
+          <div data-apple-reveal className="ap-step ap-reveal" style={{ transitionDelay: '90ms' }}>
+            <span className="ap-step__num">2</span>
+            <h3>Select Your Company</h3>
+            <p>View every shop you own or manage in one clean screen.</p>
+          </div>
+          <div data-apple-reveal className="ap-step ap-reveal" style={{ transitionDelay: '180ms' }}>
+            <span className="ap-step__num">3</span>
+            <h3>Start Billing</h3>
+            <p>Jump straight into the POS counter — fast, local, and accurate.</p>
+          </div>
+        </div>
+
+        <div data-apple-reveal className="ap-flow-band__cta ap-reveal">
+          <button type="button" className="ap-pill-btn ap-pill-btn--dark" onClick={onSignIn}>
+            Sign In Now
+          </button>
+        </div>
+      </section>
+
+      {/* Apple-style Minimal Footer */}
+      <footer className="ap-footer">
+        <div className="ap-footer__inner">
+          <span>TemptPOS — Multi-Shop Billing System</span>
+          <span>Local SQLite · Role-Safe Access · Fast Counter</span>
+        </div>
       </footer>
     </div>
   );
