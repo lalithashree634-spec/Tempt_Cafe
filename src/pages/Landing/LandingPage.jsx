@@ -232,11 +232,51 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
       </section>
 
-      {/* Apple-style Minimal Footer */}
+      {/* Antigravity-style Structured Footer + Giant Wordmark */}
       <footer className="ap-footer">
-        <div className="ap-footer__inner">
-          <span>TemptPOS — Mobile, Desktop, Android &amp; iOS Billing</span>
-          <span>Offline &amp; Online · Role-Safe Access · Fast Counter</span>
+        <div className="ap-footer__top">
+          <div className="ap-footer__brand-col">
+            <div className="ap-footer__brand">
+              <img src="./logo.png" alt="TemptPOS" className="ap-footer__logo" />
+              <span>TemptPOS</span>
+            </div>
+            <p className="ap-footer__tagline">
+              Multi-shop POS billing built for Mobile, Desktop, Android, and iOS — online and offline.
+            </p>
+          </div>
+
+          <div className="ap-footer__cols">
+            <div className="ap-footer__col">
+              <h4>Platform</h4>
+              <a href="#top">Overview</a>
+              <a href="#shops">Supported Shops</a>
+              <a href="#capabilities">Devices &amp; Sync</a>
+              <a href="#flow">How It Works</a>
+            </div>
+            <div className="ap-footer__col">
+              <h4>Industries</h4>
+              <span>Cafe &amp; Restaurant</span>
+              <span>Bakery &amp; Sweets</span>
+              <span>Maligai &amp; Grocery</span>
+              <span>Electrical &amp; Retail</span>
+            </div>
+            <div className="ap-footer__col">
+              <h4>Access</h4>
+              <button type="button" onClick={onSignIn}>Sign In</button>
+              <span>Android &amp; iOS</span>
+              <span>Windows &amp; Mac</span>
+              <span>Offline SQLite</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="ap-footer__bar">
+          <span>© {new Date().getFullYear()} TemptPOS. All rights reserved.</span>
+          <span>Safe · Fast · Multi-Shop Billing</span>
+        </div>
+
+        <div className="ap-footer__wordmark-wrap" aria-hidden="true">
+          <div className="ap-footer__wordmark">TemptPOS</div>
         </div>
       </footer>
     </div>

@@ -690,16 +690,96 @@
   gap: 20px;
 }
 
-/* Apple Footer */
+/* Antigravity-style Footer with Giant Wordmark */
 .ap-footer {
   background: #f5f5f7;
   border-top: 1px solid #d2d2d7;
-  padding: 18px 24px 26px;
+  padding: 56px 24px 0;
+  overflow: hidden;
 }
 
-.ap-footer__inner {
-  max-width: 1024px;
+.ap-footer__top {
+  max-width: 1080px;
   margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+  gap: 40px;
+  padding-bottom: 40px;
+}
+
+.ap-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1d1d1f;
+}
+
+.ap-footer__logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.ap-footer__tagline {
+  margin: 12px 0 0;
+  max-width: 300px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #6e6e73;
+}
+
+.ap-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ap-footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  h4 {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #1d1d1f;
+  }
+
+  a,
+  span,
+  button {
+    font-size: 13px;
+    color: #6e6e73;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    font-family: inherit;
+    transition: color 0.2s ease;
+  }
+
+  a,
+  button {
+    cursor: pointer;
+
+    &:hover {
+      color: #000000;
+    }
+  }
+}
+
+.ap-footer__bar {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 0 12px;
+  border-top: 1px solid #d2d2d7;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -707,6 +787,27 @@
   gap: 10px;
   font-size: 12px;
   color: #6e6e73;
+}
+
+.ap-footer__wordmark-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-top: 6px;
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.ap-footer__wordmark {
+  font-size: clamp(64px, 16.5vw, 220px);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  background: linear-gradient(180deg, #1d1d1f 0%, #86868b 65%, #e5e5ea 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transform: translateY(8%);
 }
 
 /* =========================================================
@@ -963,7 +1064,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ap-steps-row {
+  .ap-steps-row,
+  .ap-footer__top {
     grid-template-columns: 1fr;
   }
 }
