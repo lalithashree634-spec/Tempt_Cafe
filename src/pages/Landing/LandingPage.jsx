@@ -1,9 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  BarChartOutlined,
+  CloudSyncOutlined,
   DesktopOutlined,
   MobileOutlined,
   PlusOutlined,
   RightOutlined,
+  ShopOutlined,
+  SnippetsOutlined,
   SyncOutlined,
 } from '@ant-design/icons';
 import '../../styles/landing.scss';
@@ -11,28 +15,45 @@ import '../../styles/landing.scss';
 const PROMO_TILES = [
   {
     tone: 'light',
+    icon: <MobileOutlined />,
     eyebrow: 'Mobile · Desktop · Android · iOS',
     title: 'Bill on any device.',
     sub: 'Runs smoothly on Android phones, iPhones, iPads, tablets, and Windows/Mac desktops.',
   },
   {
     tone: 'dark',
+    icon: <CloudSyncOutlined />,
     eyebrow: 'Offline & Online',
     title: 'Never stops billing.',
     sub: 'Keep billing offline with local SQLite speed and sync cleanly whenever online.',
   },
   {
     tone: 'dark',
+    icon: <ShopOutlined />,
     eyebrow: 'Multi-Company',
     title: 'All your shops.',
     sub: 'Sign in once. Pick any outlet and jump straight to its counter.',
   },
   {
     tone: 'light',
+    icon: <BarChartOutlined />,
     eyebrow: 'Kitchen KOT & Reports',
     title: 'Crystal clear.',
     sub: 'Send KOTs to kitchen, recall unpaid tickets, and view plain-English sales.',
   },
+];
+
+const TICKER_ITEMS = [
+  'Cafe & Restaurant',
+  'Bakery & Sweets',
+  'Maligai & Grocery',
+  'Electrical & Hardware',
+  'Departmental Store',
+  'Android & iOS',
+  'Windows & Mac',
+  'Offline SQLite',
+  '58mm & 80mm Thermal',
+  'Kitchen KOT',
 ];
 
 const SECTORS = [
@@ -210,7 +231,7 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
       </section>
 
-      {/* Band 1B: Key Numbers Strip */}
+      {/* Band 1B: Key Numbers Strip + Smooth Monochrome Ticker */}
       <section className="ap-stats-band">
         <div className="ap-stats-grid">
           {STATS.map((st, idx) => (
@@ -226,6 +247,16 @@ export const LandingPage = ({ onSignIn }) => {
           ))}
         </div>
       </section>
+
+      <div className="ap-ticker" aria-hidden="true">
+        <div className="ap-ticker__track">
+          {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
+            <span key={`${item}-${i}`} className="ap-ticker__item">
+              {item} <span className="ap-ticker__dot">·</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* Band 2: Full-Bleed Dark Showcase with Studio Background Image */}
       <section id="shops" className="ap-band ap-band--black ap-showcase">
@@ -312,6 +343,9 @@ export const LandingPage = ({ onSignIn }) => {
               className={`ap-tile ap-tile--${tile.tone} ap-reveal`}
               style={{ transitionDelay: `${(idx % 2) * 100}ms` }}
             >
+              <div className="ap-tile__emblem" aria-hidden="true">
+                {tile.icon}
+              </div>
               <span className="ap-tile__eyebrow">{tile.eyebrow}</span>
               <h3 className="ap-tile__title">{tile.title}</h3>
               <p className="ap-tile__sub">{tile.sub}</p>
