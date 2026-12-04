@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RightOutlined } from '@ant-design/icons';
 import '../../styles/landing.scss';
 
@@ -37,9 +37,22 @@ const SECTORS = [
   { name: 'Departmental Store', detail: 'Multi-counter access with staff PINs.' },
 ];
 
-/** Apple.com-inspired alternating Light & Dark Monochrome Landing Page. */
+/** Apple.com-inspired alternating Light & Dark Monochrome Landing Page with ambient backgrounds, scroll animations, and CTA. */
 export const LandingPage = ({ onSignIn }) => {
   const rootRef = useRef(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - window.innerHeight;
+      const pct = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
+      setScrollProgress(pct);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -58,7 +71,7 @@ export const LandingPage = ({ onSignIn }) => {
           }
         });
       },
-      { threshold: 0.14, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
     );
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
@@ -66,7 +79,7 @@ export const LandingPage = ({ onSignIn }) => {
 
   return (
     <div ref={rootRef} className="ap-page">
-      {/* Frosted 44px Apple-style Nav */}
+      {/* Frosted 48px Apple-style Nav + Scroll Progress Hairline */}
       <header className="ap-nav-wrap">
         <div className="ap-nav">
           <a href="#top" className="ap-nav__brand">
@@ -84,21 +97,31 @@ export const LandingPage = ({ onSignIn }) => {
             Sign In
           </button>
         </div>
+        <div
+          className="ap-scroll-bar"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+          aria-hidden="true"
+        />
       </header>
 
-      {/* Band 1: Full-Bleed Light Hero */}
+      {/* Band 1: Full-Bleed Light Hero with Ambient Monochrome Glow */}
       <section id="top" className="ap-band ap-band--light ap-hero">
+        <div className="ap-hero__bg" aria-hidden="true">
+          <span className="ap-orb ap-orb--one" />
+          <span className="ap-orb ap-orb--two" />
+        </div>
+
         <div className="ap-hero__inner">
           <p className="ap-hero__kicker ap-enter ap-enter--1">TemptPOS</p>
           <h1 className="ap-hero__title ap-enter ap-enter--2">
             Every counter.<br />
-            One effortless flow.
+            <span>One effortless flow.</span>
           </h1>
           <p className="ap-hero__sub ap-enter ap-enter--3">
             Fast, reliable billing for cafes, bakeries, grocery, electrical, and departmental stores.
           </p>
           <div className="ap-hero__actions ap-enter ap-enter--4">
-            <button type="button" className="ap-pill-btn ap-pill-btn--dark" onClick={onSignIn}>
+            <button type="button" className="ap-pill-btn ap-pill-btn--dark ap-pill-btn--shine" onClick={onSignIn}>
               Sign In to Your Shops
             </button>
             <a href="#capabilities" className="ap-link-cta">
@@ -108,8 +131,9 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
       </section>
 
-      {/* Band 2: Full-Bleed Pure Black Showcase */}
+      {/* Band 2: Full-Bleed Pure Black Showcase with Obsidian Radial Aura */}
       <section id="shops" className="ap-band ap-band--black ap-showcase">
+        <div className="ap-showcase__aura" aria-hidden="true" />
         <div data-apple-reveal className="ap-showcase__head ap-reveal">
           <h2 className="ap-display ap-display--light">Built for every shop you run.</h2>
           <p className="ap-lead ap-lead--muted">
@@ -117,9 +141,14 @@ export const LandingPage = ({ onSignIn }) => {
           </p>
         </div>
 
-        <div data-apple-reveal className="ap-sector-strip ap-reveal">
-          {SECTORS.map((s) => (
-            <div key={s.name} className="ap-sector-item">
+        <div className="ap-sector-strip">
+          {SECTORS.map((s, idx) => (
+            <div
+              key={s.name}
+              data-apple-reveal
+              className="ap-sector-item ap-reveal"
+              style={{ transitionDelay: `${idx * 70}ms` }}
+            >
               <h3>{s.name}</h3>
               <p>{s.detail}</p>
             </div>
@@ -127,7 +156,7 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
 
         <div data-apple-reveal className="ap-showcase__cta ap-reveal">
-          <button type="button" className="ap-pill-btn ap-pill-btn--white" onClick={onSignIn}>
+          <button type="button" className="ap-pill-btn ap-pill-btn--white ap-pill-btn--shine" onClick={onSignIn}>
             Open Your Workspace
           </button>
         </div>
@@ -141,7 +170,7 @@ export const LandingPage = ({ onSignIn }) => {
               key={tile.eyebrow}
               data-apple-reveal
               className={`ap-tile ap-tile--${tile.tone} ap-reveal`}
-              style={{ transitionDelay: `${(idx % 2) * 90}ms` }}
+              style={{ transitionDelay: `${(idx % 2) * 100}ms` }}
             >
               <span className="ap-tile__eyebrow">{tile.eyebrow}</span>
               <h3 className="ap-tile__title">{tile.title}</h3>
@@ -177,11 +206,26 @@ export const LandingPage = ({ onSignIn }) => {
             <p>Jump straight into the POS counter — fast, local, and accurate.</p>
           </div>
         </div>
+      </section>
 
-        <div data-apple-reveal className="ap-flow-band__cta ap-reveal">
-          <button type="button" className="ap-pill-btn ap-pill-btn--dark" onClick={onSignIn}>
-            Sign In Now
-          </button>
+      {/* Band 5: Full-Bleed Dark Monochrome CTA Section */}
+      <section className="ap-cta-band">
+        <div className="ap-cta-band__glow" aria-hidden="true" />
+        <div data-apple-reveal className="ap-cta-band__inner ap-reveal">
+          <p className="ap-cta-band__kicker">Get Started Today</p>
+          <h2 className="ap-cta-band__title">Ready for every counter.</h2>
+          <p className="ap-cta-band__sub">
+            Sign in with your account to view all your companies, switch outlets effortlessly,
+            and start billing in seconds.
+          </p>
+          <div className="ap-cta-band__actions">
+            <button type="button" className="ap-pill-btn ap-pill-btn--white ap-pill-btn--shine" onClick={onSignIn}>
+              Sign In to Your Shops
+            </button>
+            <a href="#top" className="ap-link-cta ap-link-cta--light">
+              Back to top <RightOutlined />
+            </a>
+          </div>
         </div>
       </section>
 
