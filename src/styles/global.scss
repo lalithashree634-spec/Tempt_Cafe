@@ -19,6 +19,15 @@ body,
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1,
+h2,
+h3,
+h4,
+.app-brand__name,
+.ant-card-head-title {
+  font-family: $font-display;
+}
+
 /* Slim Monochrome Scrollbars */
 * {
   scrollbar-width: thin;
