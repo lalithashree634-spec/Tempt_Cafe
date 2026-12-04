@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   AppstoreOutlined,
   ArrowRightOutlined,
   BarChartOutlined,
   CheckOutlined,
   DatabaseOutlined,
-  PrinterOutlined,
   SafetyCertificateOutlined,
   ShopOutlined,
   SnippetsOutlined,
@@ -13,6 +12,14 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons';
 import '../../styles/landing.scss';
+
+const SECTORS = [
+  'Cafe & Restaurant',
+  'Bakery & Sweets',
+  'Maligai / Grocery',
+  'Electrical & Hardware',
+  'Departmental Store',
+];
 
 const HERO_METRICS = [
   { value: '5+ Sectors', label: 'Cafe, Bakery, Grocery, Electrical & Retail' },
@@ -99,59 +106,9 @@ const STEPS = [
   },
 ];
 
-const PREVIEW_SHOPS = [
-  {
-    name: 'TemptCafe',
-    sub: 'Cafe & Restaurant',
-    billNo: 'Bill #TC-1048',
-    tag: 'Table 4',
-    total: '₹525.00',
-    pay: 'UPI + Cash',
-    items: [
-      { name: 'Cold Coffee', qty: '2 x ₹120', total: '₹240' },
-      { name: 'Peri Peri Fries', qty: '1 x ₹110', total: '₹110' },
-      { name: 'Chicken Shawarma', qty: '1 x ₹150', total: '₹150' },
-    ],
-  },
-  {
-    name: 'Lakshmi Bakery',
-    sub: 'Bakery & Sweets',
-    billNo: 'Bill #LB-219',
-    tag: 'Counter 1',
-    total: '₹410.00',
-    pay: 'Cash',
-    items: [
-      { name: 'Black Forest Pastry', qty: '2 x ₹95', total: '₹190' },
-      { name: 'Butter Croissant', qty: '2 x ₹60', total: '₹120' },
-      { name: 'Plum Cake 250g', qty: '1 x ₹100', total: '₹100' },
-    ],
-  },
-  {
-    name: 'Velan Electricals',
-    sub: 'Hardware & Wires',
-    billNo: 'Bill #VE-804',
-    tag: 'GST Bill',
-    total: '₹1,480.00',
-    pay: 'UPI',
-    items: [
-      { name: '1.5mm Copper Coil', qty: '1 x ₹920', total: '₹920' },
-      { name: 'Modular Switch 6A', qty: '4 x ₹85', total: '₹340' },
-      { name: 'LED Bulb 12W', qty: '2 x ₹110', total: '₹220' },
-    ],
-  },
-];
-
-/** Structured Light-Grey, Grey, Light-Black & Black Landing Page with smooth animations. */
+/** Minimal & Clean Light Monochrome Landing Page (no mockup boxes). */
 export const LandingPage = ({ onSignIn }) => {
   const rootRef = useRef(null);
-  const [previewIdx, setPreviewIdx] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setPreviewIdx((prev) => (prev + 1) % PREVIEW_SHOPS.length);
-    }, 3400);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -175,8 +132,6 @@ export const LandingPage = ({ onSignIn }) => {
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
-
-  const activePreview = PREVIEW_SHOPS[previewIdx];
 
   return (
     <div ref={rootRef} className="mono-shell">
@@ -203,11 +158,11 @@ export const LandingPage = ({ onSignIn }) => {
       </header>
 
       <main className="landing-main">
-        {/* Centered Hero */}
+        {/* Minimal Centered Hero */}
         <section className="landing-hero-center">
           <span className="landing-pill hero-anim hero-anim--1">
             <span className="landing-pill__dot" aria-hidden="true" />
-            Multi-Shop POS · Offline SQLite Speed
+            Multi-Shop POS · Safe &amp; Fast Billing
           </span>
           <h1 className="landing-title hero-anim hero-anim--2">
             One Billing System.<br />
@@ -215,7 +170,7 @@ export const LandingPage = ({ onSignIn }) => {
           </h1>
           <p className="landing-sub hero-anim hero-anim--3">
             Built for Cafes, Bakeries, Maligai Stores, Electricals, and Departmental Counters.
-            Sign in once to view all your companies, click any outlet, and start billing in under 2 seconds.
+            Sign in once, choose your company, and start billing in seconds.
           </p>
 
           <div className="landing-actions hero-anim hero-anim--4">
@@ -227,67 +182,12 @@ export const LandingPage = ({ onSignIn }) => {
             </a>
           </div>
 
-          {/* Wide Interactive Workspace Showcase */}
-          <div className="landing-showcase hero-anim hero-anim--4" aria-label="POS workspace and bill preview">
-            <div className="landing-preview__bar">
-              <div className="landing-preview__dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <span className="landing-preview__label">Live Multi-Shop Counter</span>
-            </div>
-
-            <div className="landing-showcase__body">
-              <div className="landing-showcase__shops">
-                {PREVIEW_SHOPS.map((shop, idx) => {
-                  const isActive = idx === previewIdx;
-                  return (
-                    <button
-                      key={shop.name}
-                      type="button"
-                      onClick={() => setPreviewIdx(idx)}
-                      className={`landing-preview__shop ${isActive ? 'landing-preview__shop--active' : ''}`}
-                    >
-                      <div>
-                        <div className="landing-preview__shop-name">{shop.name}</div>
-                        <div className="landing-preview__shop-sub">{shop.sub}</div>
-                      </div>
-                      <span className="landing-preview__shop-badge">
-                        {isActive ? 'Active' : 'Open'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div key={activePreview.name} className="landing-preview__bill landing-preview__bill--swap">
-                <div className="landing-preview__bill-head">
-                  <span>{activePreview.billNo}</span>
-                  <span>{activePreview.tag}</span>
-                </div>
-                <div className="landing-preview__bill-items">
-                  {activePreview.items.map((item) => (
-                    <div key={item.name} className="landing-preview__bill-row">
-                      <div>
-                        <div className="landing-preview__bill-name">{item.name}</div>
-                        <div className="landing-preview__bill-qty">{item.qty}</div>
-                      </div>
-                      <strong>{item.total}</strong>
-                    </div>
-                  ))}
-                </div>
-                <div className="landing-preview__bill-foot">
-                  <div>
-                    <span>Total (incl. GST)</span>
-                    <strong>{activePreview.total}</strong>
-                  </div>
-                  <span className="landing-preview__paid-pill">
-                    <PrinterOutlined /> {activePreview.pay}
-                  </span>
-                </div>
-              </div>
-            </div>
+          <div className="landing-sectors hero-anim hero-anim--4" aria-label="Supported shop types">
+            {SECTORS.map((sector) => (
+              <span key={sector} className="landing-sector-chip">
+                {sector}
+              </span>
+            ))}
           </div>
         </section>
 
