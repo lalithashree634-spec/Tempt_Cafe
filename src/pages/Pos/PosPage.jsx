@@ -15,8 +15,7 @@ export const PosPage = () => {
     const [search, setSearch] = useState('');
     const deferredSearch = useDeferredValue(search);
     const [selectedCategory, setSelectedCategory] = useState('All');
-    const [vegOnly, setVegOnly] = useState(false);
-    const [featuredOnly, setFeaturedOnly] = useState(false);
+    const [dietFilter, setDietFilter] = useState('all');
     const [cart, setCart] = useState([]);
     const [orderType, setOrderType] = useState('dine-in');
     const [tableNo, setTableNo] = useState('');
@@ -71,13 +70,12 @@ export const PosPage = () => {
     }, [categories, menu]);
     const filteredMenu = useMemo(() => {
         const q = deferredSearch.trim().toLowerCase();
-        return menu
-            .filter((item) => {
+        return menu.filter((item) => {
             if (!activeCategoryNames.has(item.category))
                 return false;
-            if (vegOnly && !item.veg)
+            if (dietFilter === 'veg' && !item.veg)
                 return false;
-            if (featuredOnly && !item.featured)
+            if (dietFilter === 'nonveg' && item.veg)
                 return false;
             if (selectedCategory !== 'All' && item.category !== selectedCategory)
                 return false;
@@ -85,9 +83,8 @@ export const PosPage = () => {
                 return true;
             return (item.name.toLowerCase().includes(q) ||
                 item.category.toLowerCase().includes(q));
-        })
-            .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-    }, [menu, activeCategoryNames, deferredSearch, selectedCategory, vegOnly, featuredOnly]);
+        });
+    }, [menu, activeCategoryNames, deferredSearch, selectedCategory, dietFilter]);
     const qtyByItemId = useMemo(() => {
         const map = new Map();
         for (const c of cart) {
@@ -316,7 +313,7 @@ export const PosPage = () => {
         onCheckout: handleCheckout,
     };
     return (<div className="pos-layout">
-      <PosCatalog searchRef={searchRef} search={search} onSearchChange={setSearch} featuredOnly={featuredOnly} onFeaturedChange={setFeaturedOnly} vegOnly={vegOnly} onVegChange={setVegOnly} posCategories={posCategories} categories={categories} selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} filteredMenu={filteredMenu} qtyByItemId={qtyByItemId} currencySymbol={sym} onSelectItem={handleTileClick}/>
+      <PosCatalog searchRef={searchRef} search={search} onSearchChange={setSearch} dietFilter={dietFilter} onDietFilterChange={setDietFilter} posCategories={posCategories} categories={categories} selectedCategory={selectedCategory} onSelectCategory={setSelectedCategory} filteredMenu={filteredMenu} qtyByItemId={qtyByItemId} currencySymbol={sym} onSelectItem={handleTileClick}/>
 
       <div className="pos-cart--desktop">
         <PosCartPanel {...cartPanelProps}/>

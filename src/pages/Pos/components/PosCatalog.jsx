@@ -1,23 +1,17 @@
 import React, { memo } from 'react';
-import { Input, Switch } from 'antd';
-import { SearchOutlined, StarFilled } from '@ant-design/icons';
+import { Input, Segmented } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import { formatCurrency } from '../../../js/utils/billing.js';
 import { getCategoryImage, getItemImage } from '../../../js/utils/images.js';
 /** Left-hand POS catalog panel: search toolbar, category strip, and product tiles. */
-export const PosCatalog = memo(({ searchRef, search, onSearchChange, featuredOnly, onFeaturedChange, vegOnly, onVegChange, posCategories, categories, selectedCategory, onSelectCategory, filteredMenu, qtyByItemId, currencySymbol, onSelectItem, }) => (<div className="pos-catalog">
+export const PosCatalog = memo(({ searchRef, search, onSearchChange, dietFilter, onDietFilterChange, posCategories, categories, selectedCategory, onSelectCategory, filteredMenu, qtyByItemId, currencySymbol, onSelectItem, }) => (<div className="pos-catalog">
     <div className="pos-catalog__toolbar">
       <Input ref={searchRef} className="pos-catalog__search" prefix={<SearchOutlined className="pos-search-icon"/>} placeholder="Search item or category (F2 /)" allowClear value={search} onChange={(e) => onSearchChange(e.target.value)}/>
-      <div className="pos-toolbar-switches">
-        <span className="pos-switch-item">
-          <StarFilled className="pos-switch-star"/>
-          <span>Popular</span>
-          <Switch size="small" checked={featuredOnly} onChange={onFeaturedChange}/>
-        </span>
-        <span className="pos-switch-item">
-          <span>Veg</span>
-          <Switch size="small" checked={vegOnly} onChange={onVegChange}/>
-        </span>
-      </div>
+      <Segmented value={dietFilter} onChange={(v) => onDietFilterChange(v)} options={[
+        { label: 'All', value: 'all' },
+        { label: 'Veg', value: 'veg' },
+        { label: 'Non-Veg', value: 'nonveg' },
+    ]}/>
     </div>
 
     <div className="pos-catalog__categories">

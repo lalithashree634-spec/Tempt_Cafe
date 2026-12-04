@@ -117,20 +117,6 @@
 }
 
 /* POS Extras */
-.pos-toolbar-switches {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.pos-switch-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: $text-secondary;
-}
-
 .pos-switch-star {
   font-size: 12px;
   color: $accent;
@@ -1146,7 +1132,7 @@
 }
 
 .pos-table-input {
-  width: 82px;
+  width: 68px;
 }
 
 .pos-empty-icon {

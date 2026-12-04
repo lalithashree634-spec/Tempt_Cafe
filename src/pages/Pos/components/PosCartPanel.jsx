@@ -32,17 +32,17 @@ export const PosCartPanel = ({ cart, totalItemCount, heldCount, orderType, onOrd
         { label: 'Takeaway', value: 'takeaway' },
         { label: 'Delivery', value: 'delivery' },
     ]}/>
-        <Tooltip title="Customer name & phone">
-          <Button size="small" type={showCustomer ? 'primary' : 'default'} icon={<UserOutlined />} onClick={onToggleCustomer}/>
-        </Tooltip>
+        <Space size={4}>
+          {orderType === 'dine-in' && (<Input size="small" placeholder="Table #" value={tableNo} onChange={(e) => onTableNoChange(e.target.value)} className="pos-table-input"/>)}
+          <Tooltip title="Customer name & phone">
+            <Button size="small" type={showCustomer ? 'primary' : 'default'} icon={<UserOutlined />} onClick={onToggleCustomer}/>
+          </Tooltip>
+        </Space>
       </div>
 
-      {(orderType === 'dine-in' || showCustomer) && (<div className="pos-cart__meta-row">
-          {orderType === 'dine-in' && (<Input size="small" placeholder="Table #" value={tableNo} onChange={(e) => onTableNoChange(e.target.value)} className="pos-table-input"/>)}
-          {showCustomer && (<>
-              <Input size="small" placeholder="Customer" value={customerName} onChange={(e) => onCustomerNameChange(e.target.value)}/>
-              <Input size="small" type="tel" inputMode="tel" placeholder="Phone" value={customerPhone} onChange={(e) => onCustomerPhoneChange(e.target.value)}/>
-            </>)}
+      {showCustomer && (<div className="pos-cart__meta-row">
+          <Input size="small" placeholder="Customer" value={customerName} onChange={(e) => onCustomerNameChange(e.target.value)}/>
+          <Input size="small" type="tel" inputMode="tel" placeholder="Phone" value={customerPhone} onChange={(e) => onCustomerPhoneChange(e.target.value)}/>
         </div>)}
     </div>
 
