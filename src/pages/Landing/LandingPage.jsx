@@ -477,7 +477,9 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
 
         <div className="ap-footer__wordmark-wrap" aria-hidden="true">
-          <div className="ap-footer__wordmark">TemptPOS</div>
+          <div className="ap-footer__wordmark">
+            Tempt<span>POS</span>
+          </div>
         </div>
       </footer>
     </div>
