@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Button, Card, Form, Popconfirm, Space, Switch, Tabs, Tag, Tooltip, message, } from 'antd';
-import { ArrowDownOutlined, ArrowUpOutlined, CopyOutlined, DeleteOutlined, EditOutlined, MinusOutlined, PlusOutlined, StarFilled, StarOutlined, } from '@ant-design/icons';
+import { ArrowDownOutlined, ArrowUpOutlined, CopyOutlined, DeleteOutlined, EditOutlined, MinusOutlined, PlusOutlined, } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { usePos } from '../../context/PosContext.jsx';
 import { createId, formatCurrency } from '../../js/utils/billing.js';
@@ -19,7 +19,7 @@ function slugify(text) {
         .replace(/^-|-$/g, '');
 }
 export const MenuPage = () => {
-    const { categories, menu, settings, addCategory, updateCategory, deleteCategory, toggleCategoryActive, moveCategoryOrder, addMenuItem, updateMenuItem, deleteMenuItem, toggleMenuAvailability, bulkUpdateMenu, bulkDeleteMenu, adjustStock, } = usePos();
+    const { categories, menu, settings, addCategory, updateCategory, deleteCategory, toggleCategoryActive, moveCategoryOrder, addMenuItem, updateMenuItem, deleteMenuItem, bulkUpdateMenu, bulkDeleteMenu, adjustStock, } = usePos();
     const sym = settings.currencySymbol;
     const [activeMasterTab, setActiveMasterTab] = useState('products');
     const [search, setSearch] = useState('');
@@ -280,7 +280,6 @@ export const MenuPage = () => {
           <div>
             <Space size={4}>
               <strong>{name}</strong>
-              {rec.featured && <StarFilled className="pos-switch-star"/>}
             </Space>
             <div className="master-meta">
               {rec.veg ? 'Veg' : 'Non-Veg'}
@@ -328,17 +327,6 @@ export const MenuPage = () => {
             <Button size="small" icon={<PlusOutlined />} onClick={() => adjustStock(rec.id, 1)}/>
           </Space>);
             },
-        },
-        {
-            title: 'POS',
-            dataIndex: 'available',
-            key: 'available',
-            render: (avail, rec) => (<Space size={6}>
-          <Tooltip title={rec.featured ? 'Remove featured' : 'Mark featured'}>
-            <Button size="small" type="text" icon={rec.featured ? <StarFilled /> : <StarOutlined />} onClick={() => updateMenuItem({ ...rec, featured: !rec.featured })}/>
-          </Tooltip>
-          <Switch size="small" checked={avail} onChange={() => toggleMenuAvailability(rec.id)}/>
-        </Space>),
         },
         {
             title: 'Actions',
