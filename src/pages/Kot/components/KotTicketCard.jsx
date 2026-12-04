@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { Badge, Button, Card, Space, Tag, Typography } from 'antd';
-import { CheckCircleOutlined, ClockCircleOutlined, FireOutlined, PrinterOutlined, StopOutlined, } from '@ant-design/icons';
+import { CheckCircleOutlined, ClockCircleOutlined, PrinterOutlined, SnippetsOutlined, StopOutlined, } from '@ant-design/icons';
 /** Single Kitchen Order Ticket card with item checklist and lifecycle transitions. */
 export const KotTicketCard = memo(({ ticket, stationFilter, nowTick, elapsedLabel, onPrint, onCancel, onAdvanceStatus, }) => {
     const visibleItems = stationFilter === 'All'
@@ -61,7 +61,7 @@ export const KotTicketCard = memo(({ ticket, stationFilter, nowTick, elapsedLabe
           {(ticket.status === 'pending' || ticket.status === 'preparing') && (<Button size="small" icon={<StopOutlined />} onClick={() => onCancel(ticket)}/>)}
         </Space>
 
-        {ticket.status === 'pending' && (<Button size="small" type="primary" icon={<FireOutlined />} onClick={() => onAdvanceStatus(ticket, 'preparing')}>
+        {ticket.status === 'pending' && (<Button size="small" type="primary" icon={<SnippetsOutlined />} onClick={() => onAdvanceStatus(ticket, 'preparing')}>
             Start Preparing
           </Button>)}
         {ticket.status === 'preparing' && (<Button size="small" type="primary" icon={<CheckCircleOutlined />} onClick={() => onAdvanceStatus(ticket, 'ready')}>
