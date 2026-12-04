@@ -5,27 +5,27 @@ import '../../styles/landing.scss';
 const PROMO_TILES = [
   {
     tone: 'light',
+    eyebrow: 'Mobile · Desktop · Android · iOS',
+    title: 'Bill on any device.',
+    sub: 'Runs smoothly on Android phones, iPhones, iPads, tablets, and Windows/Mac desktops.',
+  },
+  {
+    tone: 'dark',
+    eyebrow: 'Offline & Online',
+    title: 'Never stops billing.',
+    sub: 'Keep billing offline with local SQLite speed and sync cleanly whenever online.',
+  },
+  {
+    tone: 'dark',
     eyebrow: 'Multi-Company',
     title: 'All your shops.',
     sub: 'Sign in once. Pick any outlet and jump straight to its counter.',
   },
   {
-    tone: 'dark',
-    eyebrow: 'Kitchen KOT',
-    title: 'Tap. Cook. Recall.',
-    sub: 'Send tickets to the kitchen and recall them into the bill in one tap.',
-  },
-  {
-    tone: 'dark',
-    eyebrow: 'Offline Engine',
-    title: 'SQLite speed.',
-    sub: 'Works at full speed even when the internet drops, with instant backup.',
-  },
-  {
     tone: 'light',
-    eyebrow: 'Owner Reports',
+    eyebrow: 'Kitchen KOT & Reports',
     title: 'Crystal clear.',
-    sub: 'Cash in drawer, UPI, card, and top-selling items in plain words.',
+    sub: 'Send KOTs to kitchen, recall unpaid tickets, and view plain-English sales.',
   },
 ];
 
@@ -37,7 +37,7 @@ const SECTORS = [
   { name: 'Departmental Store', detail: 'Multi-counter access with staff PINs.' },
 ];
 
-/** Apple.com-inspired alternating Light & Dark Monochrome Landing Page with ambient backgrounds, scroll animations, and CTA. */
+/** Apple.com-inspired alternating Light & Dark Monochrome Landing Page. */
 export const LandingPage = ({ onSignIn }) => {
   const rootRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -89,7 +89,7 @@ export const LandingPage = ({ onSignIn }) => {
 
           <nav className="ap-nav__links" aria-label="Primary">
             <a href="#shops">Shops</a>
-            <a href="#capabilities">Capabilities</a>
+            <a href="#capabilities">Devices &amp; Sync</a>
             <a href="#flow">How it works</a>
           </nav>
 
@@ -104,7 +104,7 @@ export const LandingPage = ({ onSignIn }) => {
         />
       </header>
 
-      {/* Band 1: Full-Bleed Light Hero with Ambient Monochrome Glow */}
+      {/* Band 1: Full-Bleed Light Hero with Studio Background Image */}
       <section id="top" className="ap-band ap-band--light ap-hero">
         <div className="ap-hero__bg" aria-hidden="true">
           <span className="ap-orb ap-orb--one" />
@@ -112,13 +112,16 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
 
         <div className="ap-hero__inner">
-          <p className="ap-hero__kicker ap-enter ap-enter--1">TemptPOS</p>
+          <p className="ap-hero__kicker ap-enter ap-enter--1">
+            Mobile · Desktop · Android · iOS · Offline &amp; Online
+          </p>
           <h1 className="ap-hero__title ap-enter ap-enter--2">
             Every counter.<br />
             <span>One effortless flow.</span>
           </h1>
           <p className="ap-hero__sub ap-enter ap-enter--3">
-            Fast, reliable billing for cafes, bakeries, grocery, electrical, and departmental stores.
+            POS billing built for Mobile, Desktop, Android, and iOS — works seamlessly both
+            Offline and Online for cafes, bakeries, grocery, electrical, and departmental stores.
           </p>
           <div className="ap-hero__actions ap-enter ap-enter--4">
             <button type="button" className="ap-pill-btn ap-pill-btn--dark ap-pill-btn--shine" onClick={onSignIn}>
@@ -131,13 +134,13 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
       </section>
 
-      {/* Band 2: Full-Bleed Pure Black Showcase with Obsidian Radial Aura */}
+      {/* Band 2: Full-Bleed Dark Showcase with Studio Background Image */}
       <section id="shops" className="ap-band ap-band--black ap-showcase">
         <div className="ap-showcase__aura" aria-hidden="true" />
         <div data-apple-reveal className="ap-showcase__head ap-reveal">
           <h2 className="ap-display ap-display--light">Built for every shop you run.</h2>
           <p className="ap-lead ap-lead--muted">
-            One login opens all your businesses. Click a shop, and you are already at the counter.
+            One login opens all your businesses on Android, iOS, or Desktop — online or offline.
           </p>
         </div>
 
@@ -193,7 +196,7 @@ export const LandingPage = ({ onSignIn }) => {
           <div data-apple-reveal className="ap-step ap-reveal">
             <span className="ap-step__num">1</span>
             <h3>Sign In</h3>
-            <p>Use your username and password or your 4-digit staff PIN.</p>
+            <p>Use your username and password or your 4-digit staff PIN on any device.</p>
           </div>
           <div data-apple-reveal className="ap-step ap-reveal" style={{ transitionDelay: '90ms' }}>
             <span className="ap-step__num">2</span>
@@ -203,7 +206,7 @@ export const LandingPage = ({ onSignIn }) => {
           <div data-apple-reveal className="ap-step ap-reveal" style={{ transitionDelay: '180ms' }}>
             <span className="ap-step__num">3</span>
             <h3>Start Billing</h3>
-            <p>Jump straight into the POS counter — fast, local, and accurate.</p>
+            <p>Jump straight into the POS counter — offline or online, mobile or desktop.</p>
           </div>
         </div>
       </section>
@@ -212,7 +215,7 @@ export const LandingPage = ({ onSignIn }) => {
       <section className="ap-cta-band">
         <div className="ap-cta-band__glow" aria-hidden="true" />
         <div data-apple-reveal className="ap-cta-band__inner ap-reveal">
-          <p className="ap-cta-band__kicker">Get Started Today</p>
+          <p className="ap-cta-band__kicker">Android · iOS · Desktop · Offline &amp; Online</p>
           <h2 className="ap-cta-band__title">Ready for every counter.</h2>
           <p className="ap-cta-band__sub">
             Sign in with your account to view all your companies, switch outlets effortlessly,
@@ -232,8 +235,8 @@ export const LandingPage = ({ onSignIn }) => {
       {/* Apple-style Minimal Footer */}
       <footer className="ap-footer">
         <div className="ap-footer__inner">
-          <span>TemptPOS — Multi-Shop Billing System</span>
-          <span>Local SQLite · Role-Safe Access · Fast Counter</span>
+          <span>TemptPOS — Mobile, Desktop, Android &amp; iOS Billing</span>
+          <span>Offline &amp; Online · Role-Safe Access · Fast Counter</span>
         </div>
       </footer>
     </div>
