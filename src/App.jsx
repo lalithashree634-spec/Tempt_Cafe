@@ -82,7 +82,7 @@ const AppShell = () => {
     const antdTheme = useMemo(() => ({
         algorithm: resolvedTheme.mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-            fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+            fontFamily: "'Poppins', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
             colorPrimary: resolvedTheme.primaryColor,
             colorBgBase: resolvedTheme.bgSurface,
             colorBgLayout: resolvedTheme.bgBase,
