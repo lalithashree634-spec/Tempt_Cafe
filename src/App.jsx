@@ -84,6 +84,8 @@ const AppShell = () => {
         token: {
             fontFamily: "'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
             colorPrimary: resolvedTheme.primaryColor,
+            colorLink: resolvedTheme.textPrimary,
+            colorLinkHover: '#32CD32',
             colorBgBase: resolvedTheme.bgSurface,
             colorBgLayout: resolvedTheme.bgBase,
             colorBgContainer: resolvedTheme.bgSurface,
