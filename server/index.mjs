@@ -5,7 +5,9 @@ import path from 'node:path';
 import { hashPassword, signToken, verifyPassword, verifyToken } from './auth.mjs';
 import {
   db,
+  deleteCompany,
   getBootstrapData,
+  listCompanies,
   replaceCategories,
   replaceHeldOrders,
   replaceKotTickets,
@@ -13,6 +15,7 @@ import {
   replaceOrders,
   resetDatabaseToDemo,
   saveSettingsRow,
+  upsertCompany,
 } from './db.mjs';
 
 const PORT = Number(process.env.PORT || 4000);
@@ -248,6 +251,52 @@ const server = http.createServer(async (req, res) => {
       }
       const data = resetDatabaseToDemo();
       sendJson(res, 200, { ok: true, data });
+      return;
+    }
+
+    if (pathname === '/api/companies' && req.method === 'GET') {
+      sendJson(res, 200, { companies: listCompanies() });
+      return;
+    }
+
+    if (pathname === '/api/companies' && req.method === 'POST') {
+      if (currentUser.role !== 'owner') {
+        sendJson(res, 403, { error: 'Owner permission required' });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const name = String(body.name || '').trim();
+      if (!name) {
+        sendJson(res, 400, { error: 'Company name is required' });
+        return;
+      }
+      const id = body.id ? String(body.id) : `comp_${crypto.randomBytes(4).toString('hex')}`;
+      const saved = upsertCompany({
+        id,
+        name,
+        businessType: String(body.businessType || 'Cafe & Restaurant').trim(),
+        phone: String(body.phone || '').trim(),
+        address: String(body.address || '').trim(),
+        logo: body.logo ? String(body.logo) : './logo.png',
+        active: body.active !== false,
+      });
+      sendJson(res, 200, { company: saved });
+      return;
+    }
+
+    if (pathname.startsWith('/api/companies/') && req.method === 'DELETE') {
+      if (currentUser.role !== 'owner') {
+        sendJson(res, 403, { error: 'Owner permission required' });
+        return;
+      }
+      const all = listCompanies();
+      if (all.length <= 1) {
+        sendJson(res, 400, { error: 'At least one company is required' });
+        return;
+      }
+      const targetId = pathname.slice('/api/companies/'.length);
+      deleteCompany(targetId);
+      sendJson(res, 200, { ok: true });
       return;
     }
 

@@ -73,6 +73,23 @@ export const authApi = {
   },
 };
 
+export const companiesApi = {
+  list() {
+    return apiRequest('/api/companies');
+  },
+  save(company) {
+    return apiRequest('/api/companies', {
+      method: 'POST',
+      body: JSON.stringify(company),
+    });
+  },
+  remove(id) {
+    return apiRequest(`/api/companies/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+};
+
 export const posApi = {
   bootstrap() {
     return apiRequest('/api/bootstrap');

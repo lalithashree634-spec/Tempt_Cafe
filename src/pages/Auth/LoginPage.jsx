@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, Button, Form, Input } from 'antd';
-import { CrownOutlined, KeyOutlined, LockOutlined, ShopOutlined, SnippetsOutlined, UserOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, CrownOutlined, KeyOutlined, LockOutlined, ShopOutlined, SnippetsOutlined, UserOutlined } from '@ant-design/icons';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 const QUICK_ROLES = [
@@ -10,7 +10,7 @@ const QUICK_ROLES = [
 ];
 
 /** Theme-adaptive split curved Sign In screen inspired by modern food POS cards. */
-export const LoginPage = ({ shopName = 'TemptCafe' }) => {
+export const LoginPage = ({ shopName = 'TemptCafe', onBack }) => {
   const { login } = useAuth();
   const [mode, setMode] = useState('password');
   const [selectedRole, setSelectedRole] = useState('');
@@ -58,6 +58,11 @@ export const LoginPage = ({ shopName = 'TemptCafe' }) => {
     <div className="login-page">
       <div className="login-shell">
         <div className="login-left">
+          {onBack && (
+            <button type="button" className="login-left__switch-link" style={{ alignSelf: 'flex-start', marginBottom: 4 }} onClick={onBack}>
+              <ArrowLeftOutlined /> Back
+            </button>
+          )}
           <img src="./logo.png" alt={shopName} className="login-left__logo" />
           <h1 className="login-left__title">Sign In</h1>
 

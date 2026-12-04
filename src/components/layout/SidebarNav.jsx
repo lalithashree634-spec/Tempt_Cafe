@@ -1,10 +1,10 @@
 import React from 'react';
 import { Tooltip } from 'antd';
-import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons';
+import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, SwapOutlined, UserOutlined } from '@ant-design/icons';
 import { formatCurrency } from '../../js/utils/billing.js';
 import { THEME_PRESETS } from '../../js/utils/themes.js';
 /** Collapsible POS sidebar body reused in both desktop rail and mobile drawer. */
-export const SidebarNav = ({ shopName, userName, userRole, canAccessSettings, currencySymbol, navItems, activeTab, activeKotCount, activePresetId, todayStats, collapsed, isDrawer = false, onSelectTab, onToggleCollapse, onApplyPreset, onLogout, }) => (<>
+export const SidebarNav = ({ shopName, userName, userRole, canAccessSettings, currencySymbol, navItems, activeTab, activeKotCount, activePresetId, todayStats, collapsed, isDrawer = false, onSelectTab, onToggleCollapse, onApplyPreset, onSwitchCompany, onLogout, }) => (<>
     <div className="app-sidebar__top">
       <div className="app-brand">
         <div className="app-brand__left">
@@ -77,6 +77,13 @@ export const SidebarNav = ({ shopName, userName, userRole, canAccessSettings, cu
                 <span className="sidebar-profile__sub">{userRole ? userRole.toUpperCase() : 'POS'}</span>
               </span>
             </button>
+            {onSwitchCompany && (
+              <Tooltip title="Switch Company">
+                <button type="button" aria-label="Switch company" className="sidebar-profile__logout" onClick={onSwitchCompany}>
+                  <SwapOutlined />
+                </button>
+              </Tooltip>
+            )}
             <Tooltip title="Sign Out">
               <button type="button" aria-label="Sign out" className="sidebar-profile__logout" onClick={onLogout}>
                 <LogoutOutlined />

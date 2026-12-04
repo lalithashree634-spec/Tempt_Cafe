@@ -88,6 +88,17 @@ db.exec(`
     updated_at TEXT NOT NULL,
     data_json TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS companies (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    business_type TEXT NOT NULL DEFAULT 'Cafe & Restaurant',
+    phone TEXT,
+    address TEXT,
+    logo TEXT,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+  );
 `);
 
 function runInTx(fn) {
@@ -241,6 +252,24 @@ function seedIfEmpty() {
   if (kotCount === 0) {
     replaceKotTickets(readMockJson('kotTickets.json', []));
   }
+
+  const companyCount = db.prepare('SELECT COUNT(*) AS cnt FROM companies').get().cnt;
+  if (companyCount === 0) {
+    const sRow = db.prepare('SELECT data_json FROM settings WHERE id = 1').get();
+    const s = sRow ? JSON.parse(sRow.data_json) : readMockJson('shopSettings.json', {});
+    db.prepare(`
+      INSERT INTO companies (id, name, business_type, phone, address, logo, active, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+    `).run(
+      'comp-default',
+      s.shopName || 'TemptCafe',
+      'Cafe & Restaurant',
+      s.phone || '',
+      s.address || '',
+      s.shopLogo || './logo.png',
+      new Date().toISOString()
+    );
+  }
 }
 
 seedIfEmpty();
@@ -300,6 +329,60 @@ export function getBootstrapData() {
     .map((r) => JSON.parse(r.data_json));
 
   return { settings, categories, menu, orders, heldOrders, kotTickets };
+}
+
+export function listCompanies() {
+  return db
+    .prepare('SELECT * FROM companies ORDER BY created_at ASC')
+    .all()
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      businessType: r.business_type,
+      phone: r.phone || '',
+      address: r.address || '',
+      logo: r.logo || './logo.png',
+      active: Boolean(r.active),
+      createdAt: r.created_at,
+    }));
+}
+
+export function upsertCompany(company) {
+  const existing = db.prepare('SELECT * FROM companies WHERE id = ?').get(company.id);
+  if (existing) {
+    db.prepare(`
+      UPDATE companies
+      SET name = ?, business_type = ?, phone = ?, address = ?, logo = ?, active = ?
+      WHERE id = ?
+    `).run(
+      company.name,
+      company.businessType || 'Cafe & Restaurant',
+      company.phone || '',
+      company.address || '',
+      company.logo || './logo.png',
+      company.active === false ? 0 : 1,
+      company.id
+    );
+  } else {
+    db.prepare(`
+      INSERT INTO companies (id, name, business_type, phone, address, logo, active, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      company.id,
+      company.name,
+      company.businessType || 'Cafe & Restaurant',
+      company.phone || '',
+      company.address || '',
+      company.logo || './logo.png',
+      company.active === false ? 0 : 1,
+      new Date().toISOString()
+    );
+  }
+  return listCompanies().find((c) => c.id === company.id);
+}
+
+export function deleteCompany(id) {
+  db.prepare('DELETE FROM companies WHERE id = ?').run(id);
 }
 
 export function resetDatabaseToDemo() {
