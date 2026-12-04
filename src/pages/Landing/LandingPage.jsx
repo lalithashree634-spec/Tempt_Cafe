@@ -43,19 +43,6 @@ const PROMO_TILES = [
   },
 ];
 
-const TICKER_ITEMS = [
-  'Cafe & Restaurant',
-  'Bakery & Sweets',
-  'Maligai & Grocery',
-  'Electrical & Hardware',
-  'Departmental Store',
-  'Android & iOS',
-  'Windows & Mac',
-  'Offline SQLite',
-  '58mm & 80mm Thermal',
-  'Kitchen KOT',
-];
-
 const SECTORS = [
   { name: 'Cafe & Restaurant', detail: 'Dine-in tables, live KOT & split payments.' },
   { name: 'Bakery & Sweets', detail: 'Fast rush-hour billing & held bill queues.' },
@@ -231,7 +218,7 @@ export const LandingPage = ({ onSignIn }) => {
         </div>
       </section>
 
-      {/* Band 1B: Key Numbers Strip + Smooth Monochrome Ticker */}
+      {/* Band 1B: Key Numbers Strip */}
       <section className="ap-stats-band">
         <div className="ap-stats-grid">
           {STATS.map((st, idx) => (
@@ -247,16 +234,6 @@ export const LandingPage = ({ onSignIn }) => {
           ))}
         </div>
       </section>
-
-      <div className="ap-ticker" aria-hidden="true">
-        <div className="ap-ticker__track">
-          {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
-            <span key={`${item}-${i}`} className="ap-ticker__item">
-              {item} <span className="ap-ticker__dot">·</span>
-            </span>
-          ))}
-        </div>
-      </div>
 
       {/* Band 2: Full-Bleed Dark Showcase with Studio Background Image */}
       <section id="shops" className="ap-band ap-band--black ap-showcase">
